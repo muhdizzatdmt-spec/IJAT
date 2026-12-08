@@ -192,3 +192,70 @@ for (const certificate of portfolio.certificates) {
 }
 
 renderWorks();
+showSiteIntro();
+
+function showSiteIntro() {
+  const intro = document.querySelector("#site-intro");
+  if (!intro?.showModal || (location.hash && location.hash !== "#mula") ||
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+  const viewedKey = "ijat-intro-viewed";
+  try {
+    if (sessionStorage.getItem(viewedKey)) return;
+  } catch {
+    // Embedded browsers can disable session storage.
+  }
+
+  const video = intro.querySelector("video");
+  const sound = intro.querySelector("#intro-sound");
+  let playbackTimeout;
+
+  function dismiss() {
+    if (intro.open) intro.close();
+  }
+
+  function waitForPlayback() {
+    if (!intro.open) return;
+    window.clearTimeout(playbackTimeout);
+    playbackTimeout = window.setTimeout(dismiss, 7000);
+  }
+
+  intro.querySelector("#intro-skip").addEventListener("click", dismiss);
+  video.addEventListener("ended", dismiss);
+  video.addEventListener("error", dismiss);
+  video.addEventListener("waiting", waitForPlayback);
+  video.addEventListener("playing", () => {
+    window.clearTimeout(playbackTimeout);
+    intro.classList.add("has-video");
+  });
+  video.addEventListener("volumechange", () => {
+    sound.textContent = video.muted ? "Play with sound" : "Mute";
+  });
+
+  sound.addEventListener("click", () => {
+    video.muted = !video.muted;
+    if (!video.muted) {
+      video.currentTime = 0;
+      waitForPlayback();
+      video.play().catch(() => { video.muted = true; });
+    }
+  });
+
+  intro.addEventListener("close", () => {
+    window.clearTimeout(playbackTimeout);
+    video.pause();
+    video.removeAttribute("src");
+    video.load();
+    try {
+      sessionStorage.setItem(viewedKey, "1");
+    } catch {
+      // Closing the intro does not depend on storage.
+    }
+    document.querySelector("#kandungan").focus({ preventScroll: true });
+  }, { once: true });
+
+  intro.showModal();
+  waitForPlayback();
+  video.muted = true;
+  video.src = video.dataset.src;
+}

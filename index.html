@@ -7,9 +7,9 @@
   <meta name="description" content="IJAT’s video editing and post-production portfolio, featuring drama, trailers, social media, voice-over, graphic design, and AI projects.">
   <title>IJAT | Video Editing Portfolio</title>
   <link rel="icon" type="image/png" href="assets/logo.png">
-  <link rel="stylesheet" href="styles.css?v=3">
+  <link rel="stylesheet" href="styles.css?v=4">
   <script src="works.js?v=2" defer></script>
-  <script src="portfolio.js" defer></script>
+  <script src="portfolio.js?v=2" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#kandungan">Skip to content</a>
@@ -30,7 +30,7 @@
     </div>
   </header>
 
-  <main id="kandungan">
+  <main id="kandungan" tabindex="-1">
     <section class="hero wrap" aria-labelledby="nama">
       <div class="hero-copy">
         <p class="role"><span></span>Video Editor · Post-production</p>
@@ -189,6 +189,17 @@
       <a href="#mula">Back to top</a>
     </div>
   </footer>
+
+  <dialog class="intro-dialog" id="site-intro" aria-label="IJAT intro">
+    <div class="intro-stage" aria-hidden="true">
+      <span class="intro-logo">IJAT<span>.</span></span>
+      <video class="intro-video" data-src="assets/ijat-intro.mp4" preload="none" autoplay muted playsinline></video>
+    </div>
+    <div class="intro-actions">
+      <button class="button button-secondary" type="button" id="intro-sound">Play with sound</button>
+      <button class="button button-secondary" type="button" id="intro-skip" autofocus>Skip intro</button>
+    </div>
+  </dialog>
 
   <dialog class="work-dialog" id="work-dialog" aria-labelledby="project-title">
     <div class="dialog-content">
