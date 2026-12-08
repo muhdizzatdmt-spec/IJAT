@@ -521,7 +521,8 @@ section[id] { scroll-margin-top: 1.5rem; }
 .contact-section { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1.25rem; padding-block: 4rem; }
 .contact-section h2 { font-size: clamp(2.45rem, 4.8vw, 4rem); }
 .contact-section p { max-width: 41rem; margin-top: .85rem; }
-.contact-actions { display: flex; flex-wrap: wrap; gap: .65rem; max-width: 100%; }
+.contact-actions { display: flex; flex-wrap: wrap; align-items: flex-start; gap: .65rem; max-width: 100%; }
+.contact-email { display: flex; flex-direction: column; align-items: flex-start; min-width: 0; }
 .contact-section a { max-width: 100%; overflow-wrap: anywhere; }
 .site-footer { border-top: 1px solid #2f3347; }
 .footer-layout { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding-block: 1rem; color: var(--muted); font-size: .92rem; }
