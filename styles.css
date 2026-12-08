@@ -150,7 +150,7 @@ section[id] { scroll-margin-top: 1.5rem; }
 .role {
   display: flex;
   align-items: center;
-  gap: .58rem;
+  gap: .9rem;
   margin-bottom: 1.2rem;
   color: var(--muted);
   font-family: var(--mono-font);
@@ -158,14 +158,6 @@ section[id] { scroll-margin-top: 1.5rem; }
   font-weight: 600;
   letter-spacing: .045em;
   text-transform: uppercase;
-}
-
-.role span {
-  width: .48rem;
-  height: .48rem;
-  border: 1px solid var(--accent);
-  background-color: #84e9ff39;
-  flex: none;
 }
 
 .hero h1 {
