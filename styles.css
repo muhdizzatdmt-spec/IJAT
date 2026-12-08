@@ -501,9 +501,8 @@ section[id] { scroll-margin-top: 1.5rem; }
 .experience { padding: .15rem 0 0; margin: .42rem 0 0; list-style: none; }
 .experience li { position: relative; padding: 0 0 1.6rem 1.35rem; border-left: 1px solid #515976; }
 .experience li:last-child { padding-bottom: 0; }
-.experience li::before { content: ""; position: absolute; top: .38rem; left: -.3rem; width: .54rem; height: .54rem; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 4px #1a2236; }
-.experience-date { color: var(--accent); font-family: var(--mono-font); font-size: .88rem; line-height: 1.5; }
-.experience h3 { margin-top: .25rem; font-size: 1.22rem; line-height: 1.25; }
+.experience li::before { content: ""; position: absolute; top: .5rem; left: -.3rem; width: .54rem; height: .54rem; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 4px #1a2236; }
+.experience h3 { font-size: 1.22rem; line-height: 1.25; }
 .experience .company { margin-block: .22rem .4rem; color: #d0c5ff; font-weight: 600; }
 .experience li > .company:last-child { color: #d0c5ff; }
 
