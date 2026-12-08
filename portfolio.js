@@ -199,14 +199,16 @@ function showSiteIntro() {
   if (!intro?.showModal || (location.hash && location.hash !== "#mula") ||
       window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
-  const viewedKey = "ijat-intro-viewed";
+  const video = intro.querySelector("video");
+  const videoSource = video?.dataset.src;
+  if (!videoSource) return;
+  const viewedKey = "ijat-intro-viewed:" + videoSource;
   try {
     if (sessionStorage.getItem(viewedKey)) return;
   } catch {
     // Embedded browsers can disable session storage.
   }
 
-  const video = intro.querySelector("video");
   const sound = intro.querySelector("#intro-sound");
   let playbackTimeout;
 
@@ -257,5 +259,5 @@ function showSiteIntro() {
   intro.showModal();
   waitForPlayback();
   video.muted = true;
-  video.src = video.dataset.src;
+  video.src = videoSource;
 }
