@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0e100f">
+  <meta name="description" content="Muhammad Izzat’s video editing and post-production portfolio, featuring drama, trailers, social media, voice-over, graphic design, and AI projects.">
+  <title>IJAT | Video Editing Portfolio</title>
+  <link rel="icon" type="image/png" href="assets/logo.png">
+  <link rel="stylesheet" href="styles.css">
+  <script src="works.js" defer></script>
+  <script src="portfolio.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#kandungan">Skip to content</a>
+
+  <header class="site-header" id="mula">
+    <div class="wrap header-layout">
+      <a class="brand" href="#mula" aria-label="IJAT home">
+        <img id="brand-logo" alt="IJAT logo" width="92" height="42" hidden>
+        <span class="brand-word" aria-hidden="true">IJAT<span>.</span></span>
+      </a>
+      <nav class="navigation" aria-label="Main navigation">
+        <a href="#karya">Work</a>
+        <a href="#pengalaman">Experience</a>
+        <a href="#sijil">Certificates</a>
+      </nav>
+      <a class="contact-link" href="#hubungi">Contact</a>
+    </div>
+  </header>
+
+  <main id="kandungan">
+    <section class="hero wrap" aria-labelledby="nama">
+      <div class="hero-copy">
+        <p class="role"><span></span>Video Editor · Post-production</p>
+        <h1 id="nama">Muhammad <strong>Izzat<span>.</span></strong></h1>
+        <p class="hero-intro">I edit drama series, trailers, and digital content, focusing on story pacing, visual transitions, and sound.</p>
+        <div class="hero-actions">
+          <a class="button button-primary" href="#karya">View my work</a>
+          <a class="button button-secondary" href="#pengalaman">About me</a>
+        </div>
+      </div>
+
+      <figure class="editor">
+        <div class="editor-bar">
+          <span class="editor-signal" aria-hidden="true"></span>
+          <span>Project preview</span>
+          <span class="editor-format" aria-hidden="true">16:9</span>
+        </div>
+        <button class="editor-screen" id="hero-play" type="button" aria-label="Play the Dendam Seorang Mertua trailer" aria-haspopup="dialog">
+          <img id="hero-still" alt="" fetchpriority="high" hidden>
+          <span class="screen-guides" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+          <span class="hero-play" aria-hidden="true"><i></i></span>
+        </button>
+        <figcaption class="editor-caption">
+          <span>Dendam Seorang Mertua</span>
+          <span>Weekly trailer</span>
+        </figcaption>
+        <div class="editor-timeline" aria-hidden="true">
+          <div class="time-marks"></div>
+          <div class="tracks">
+            <div class="track track-video"><i></i><i></i><i></i><i></i></div>
+            <div class="track track-audio"><i></i><i></i><i></i></div>
+          </div>
+          <div class="playhead"></div>
+        </div>
+      </figure>
+    </section>
+
+    <section class="work-section" id="karya" aria-labelledby="tajuk-karya">
+      <div class="wrap">
+        <div class="section-heading">
+          <h2 id="tajuk-karya">Selected Work<span>.</span></h2>
+        </div>
+        <div class="filters" role="group" aria-label="Filter projects by type">
+          <button type="button" aria-pressed="true" data-filter="all">All</button>
+          <button type="button" aria-pressed="false" data-filter="drama">Drama &amp; Trailers</button>
+          <button type="button" aria-pressed="false" data-filter="social">Social Media</button>
+          <button type="button" aria-pressed="false" data-filter="ai">AI Production</button>
+          <button type="button" aria-pressed="false" data-filter="voice">Voice-over</button>
+          <button type="button" aria-pressed="false" data-filter="design">Graphic Design</button>
+        </div>
+        <p class="sr-only" id="work-count" role="status"></p>
+        <div class="projects" id="projects"></div>
+        <div class="more-works">
+          <button class="button button-secondary" type="button" id="more-works" aria-controls="projects" aria-expanded="false" hidden>View all projects</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="profile-section wrap" id="pengalaman" aria-labelledby="tajuk-pengalaman">
+      <div class="profile-intro">
+        <div class="section-heading">
+          <h2 id="tajuk-pengalaman">Behind the Edit<span>.</span></h2>
+        </div>
+        <p>I’m Muhammad Izzat bin Mohamad Said. My background in media technology and audio engineering shapes how I approach video post-production.</p>
+        <div class="profile-fact">
+          <h3>Education</h3>
+          <p>Diploma in Media Technology<br><span>International College of Creative Art Technology · 2020–2024</span></p>
+        </div>
+        <div class="profile-fact">
+          <h3>Software</h3>
+          <ul class="tools-list">
+            <li>Adobe Premiere Pro</li>
+            <li>After Effects</li>
+            <li>Photoshop</li>
+            <li>Illustrator</li>
+            <li>Media Encoder</li>
+            <li>Pro Tools</li>
+            <li>Autodesk Maya</li>
+          </ul>
+        </div>
+      </div>
+      <ol class="experience" aria-label="Work experience">
+        <li>
+          <p class="experience-date">December 2025 – Present</p>
+          <h3>Post-production Editor</h3>
+          <p class="company">Metrowealth International Group</p>
+          <p>I edit drama episodes, character trailers, and weekly promos, shaping the pace of each story and refining the audio and visual transitions.</p>
+        </li>
+        <li>
+          <p class="experience-date">November 2024 – November 2025</p>
+          <h3>Multimedia Assistant</h3>
+          <p class="company">Diverge Retail Sdn Bhd</p>
+          <p>Produced and edited short-form videos, voice-over material, promotional assets, and content for corporate events.</p>
+        </li>
+        <li>
+          <p class="experience-date">2024</p>
+          <h3>Audio Engineering Intern</h3>
+          <p class="company">Diverge Retail Sdn Bhd</p>
+        </li>
+      </ol>
+    </section>
+
+    <section class="certificates-section" id="sijil" aria-labelledby="tajuk-sijil">
+      <div class="wrap">
+        <div class="section-heading section-heading-row">
+          <h2 id="tajuk-sijil">Certificates &amp; Training<span>.</span></h2>
+          <a id="certificate-folder" class="text-link" href="https://drive.google.com/drive/folders/1I49hNfm0RIxDZlox48U5JGYoUItwoqlS?usp=sharing" target="_blank" rel="noopener noreferrer">Open certificate folder</a>
+        </div>
+        <ul class="certificates" id="certificates"></ul>
+      </div>
+    </section>
+
+    <section class="contact-section wrap" id="hubungi" aria-labelledby="tajuk-hubungi">
+      <div>
+        <h2 id="tajuk-hubungi">Let’s Talk Projects<span>.</span></h2>
+        <p>Get in touch about video editing, post-production, or a collaboration.</p>
+      </div>
+      <a class="button button-primary" href="mailto:muhdizzat.dmt@gmail.com">muhdizzat.dmt@gmail.com</a>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-layout">
+      <span>IJAT · Muhammad Izzat</span>
+      <a href="#mula">Back to top</a>
+    </div>
+  </footer>
+
+  <dialog class="work-dialog" id="work-dialog" aria-labelledby="project-title">
+    <div class="dialog-content">
+      <div class="dialog-top">
+        <p class="dialog-category" id="project-category"></p>
+        <form method="dialog">
+          <button class="close-dialog" type="submit" aria-label="Close preview" autofocus><span aria-hidden="true">×</span></button>
+        </form>
+      </div>
+      <h2 id="project-title"></h2>
+      <p class="project-description" id="project-description"></p>
+      <div class="dialog-viewer" id="project-viewer"></div>
+      <div class="dialog-actions">
+        <a class="button button-secondary" id="project-source" target="_blank" rel="noopener noreferrer">Open in Google Drive</a>
+      </div>
+    </div>
+  </dialog>
+
+  <noscript>
+    <p class="wrap noscript">Enable JavaScript to browse the project gallery and open previews.</p>
+  </noscript>
+</body>
+</html>

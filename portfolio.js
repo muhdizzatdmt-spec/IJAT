@@ -1,0 +1,194 @@
+const projectList = document.querySelector("#projects");
+const projectCount = document.querySelector("#work-count");
+const projectFilters = [...document.querySelectorAll("[data-filter]")];
+const moreButton = document.querySelector("#more-works");
+const workDialog = document.querySelector("#work-dialog");
+const dialogViewer = document.querySelector("#project-viewer");
+const dialogTitle = document.querySelector("#project-title");
+const dialogCategory = document.querySelector("#project-category");
+const dialogDescription = document.querySelector("#project-description");
+const dialogSource = document.querySelector("#project-source");
+const previewLimit = 6;
+
+let category = "all";
+let showAll = false;
+
+const soundBars = [
+  9, 15, 10, 24, 30, 18, 36, 46, 30, 54, 65, 42, 71, 84, 36, 58, 46, 30, 19, 30,
+  52, 69, 90, 62, 77, 68, 46, 28, 40, 61, 39, 59, 48, 34, 47, 57, 23, 32, 28, 18,
+  26, 18, 13, 9,
+];
+
+function createSoundPattern() {
+  const pattern = document.createElement("span");
+  pattern.className = "sound-pattern";
+  for (const height of soundBars) {
+    const bar = document.createElement("i");
+    bar.style.setProperty("--wave-height", height + "%");
+    pattern.append(bar);
+  }
+  return pattern;
+}
+
+function createProjectCard(project) {
+  const card = document.createElement("article");
+  card.className = "project";
+  card.dataset.category = project.category;
+  card.dataset.project = project.key;
+
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "project-button";
+  button.setAttribute("aria-haspopup", "dialog");
+  button.addEventListener("click", () => openProject(project));
+
+  const cover = document.createElement("span");
+  cover.className = "project-media";
+  cover.setAttribute("aria-hidden", "true");
+
+  if (project.cover) {
+    const image = document.createElement("img");
+    image.src = project.cover;
+    image.alt = "";
+    image.loading = "lazy";
+    image.decoding = "async";
+    cover.append(image);
+  } else if (project.media === "audio") {
+    cover.append(createSoundPattern());
+  } else {
+    const fallback = document.createElement("span");
+    fallback.className = "media-fallback";
+    fallback.textContent = project.title;
+    cover.append(fallback);
+  }
+
+  if (project.media !== "link") {
+    const icon = document.createElement("span");
+    icon.className = "media-icon media-icon-" + project.media;
+    if (project.media === "audio") icon.textContent = "♫";
+    if (project.media === "image") icon.textContent = "▧";
+    cover.append(icon);
+  }
+
+  const info = document.createElement("span");
+  info.className = "project-info";
+  const type = document.createElement("span");
+  type.className = "project-type";
+  type.textContent = project.type;
+  const title = document.createElement("span");
+  title.className = "project-title";
+  title.textContent = project.title;
+  info.append(type, title);
+
+  button.append(cover, info);
+  card.append(button);
+  return card;
+}
+
+function renderWorks() {
+  const matching = category === "all"
+    ? portfolio.works
+    : portfolio.works.filter(work => work.category === category);
+
+  const displayAll = category !== "all" || showAll;
+  const shown = displayAll ? matching : matching.slice(0, previewLimit);
+  projectList.replaceChildren(...shown.map(createProjectCard));
+  projectCount.textContent = shown.length + (shown.length === 1 ? " project shown." : " projects shown.");
+
+  const hasMore = category === "all" && matching.length > previewLimit;
+  moreButton.hidden = !hasMore;
+  moreButton.textContent = showAll ? "Back to selected work" : "View all " + matching.length + " projects";
+  moreButton.setAttribute("aria-expanded", String(showAll && hasMore));
+}
+
+function openProject(project) {
+  dialogTitle.textContent = project.title;
+  dialogCategory.textContent = project.type;
+  dialogDescription.textContent = project.description;
+  dialogSource.href = project.source;
+  dialogViewer.replaceChildren();
+
+  if (project.media === "image") {
+    const image = document.createElement("img");
+    image.src = project.cover;
+    image.alt = project.title;
+    dialogViewer.append(image);
+  } else if (project.media === "link") {
+    const note = document.createElement("p");
+    note.textContent = "Preview unavailable. The original Google Drive link returned a file-not-found error.";
+    dialogViewer.append(note);
+  } else {
+    const player = document.createElement("iframe");
+    player.src = "https://drive.google.com/file/d/" + project.driveId + "/preview";
+    player.title = "Preview of " + project.title;
+    player.allow = "fullscreen";
+    if (project.media === "audio") player.className = "audio-preview";
+    dialogViewer.append(player);
+  }
+
+  workDialog.showModal();
+  workDialog.scrollTop = 0;
+}
+
+for (const filter of projectFilters) {
+  filter.addEventListener("click", () => {
+    if (category === filter.dataset.filter) return;
+    category = filter.dataset.filter;
+    showAll = false;
+    for (const button of projectFilters) {
+      button.setAttribute("aria-pressed", String(button === filter));
+    }
+    renderWorks();
+  });
+}
+
+moreButton.addEventListener("click", () => {
+  showAll = !showAll;
+  renderWorks();
+  if (showAll) projectList.children[previewLimit]?.querySelector("button").focus();
+});
+
+workDialog.addEventListener("close", () => dialogViewer.replaceChildren());
+workDialog.addEventListener("click", event => {
+  if (event.target === workDialog) workDialog.close();
+});
+
+const logo = document.querySelector("#brand-logo");
+logo.src = portfolio.logo;
+logo.hidden = false;
+const featured = portfolio.works.find(project => project.key === portfolio.featured);
+const heroStill = document.querySelector("#hero-still");
+heroStill.src = featured.cover;
+heroStill.hidden = false;
+document.querySelector("#hero-play").addEventListener("click", () => openProject(featured));
+
+const certList = document.querySelector("#certificates");
+for (const certificate of portfolio.certificates) {
+  const item = document.createElement("li");
+  const link = document.createElement("a");
+  link.href = certificate.source;
+  link.target = "_blank";
+  link.rel = "noopener noreferrer";
+
+  const icon = document.createElement("span");
+  icon.className = "cert-icon";
+  icon.setAttribute("aria-hidden", "true");
+  const label = document.createElement("span");
+  const title = document.createElement("span");
+  title.className = "cert-title";
+  title.textContent = certificate.title;
+  label.append(title);
+
+  if (certificate.detail) {
+    const detail = document.createElement("span");
+    detail.className = "cert-detail";
+    detail.textContent = certificate.detail;
+    label.append(detail);
+  }
+
+  link.append(icon, label);
+  item.append(link);
+  certList.append(item);
+}
+
+renderWorks();
