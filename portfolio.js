@@ -192,25 +192,21 @@ for (const certificate of portfolio.certificates) {
 }
 
 renderWorks();
-showSiteIntro();
+initializeSiteIntro();
 
-function showSiteIntro() {
+function initializeSiteIntro() {
   const intro = document.querySelector("#site-intro");
-  if (!intro?.showModal || (location.hash && location.hash !== "#mula") ||
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  if (!intro?.showModal) return;
 
   const video = intro.querySelector("video");
   const videoSource = video?.dataset.src;
   if (!videoSource) return;
-  const viewedKey = "ijat-intro-viewed:" + videoSource;
-  try {
-    if (sessionStorage.getItem(viewedKey)) return;
-  } catch {
-    // Embedded browsers can disable session storage.
-  }
 
+  const replay = document.querySelector("#intro-replay");
   const sound = intro.querySelector("#intro-sound");
+  const viewedKey = "ijat-intro-viewed:" + videoSource;
   let playbackTimeout;
+  let focusAfterClose;
 
   function dismiss() {
     if (intro.open) intro.close();
@@ -222,11 +218,22 @@ function showSiteIntro() {
     playbackTimeout = window.setTimeout(dismiss, 7000);
   }
 
+  function openIntro(focusTarget) {
+    if (intro.open) return;
+    focusAfterClose = focusTarget;
+    video.muted = true;
+    sound.textContent = "Play with sound";
+    intro.showModal();
+    waitForPlayback();
+    video.src = videoSource;
+  }
+
   intro.querySelector("#intro-skip").addEventListener("click", dismiss);
   video.addEventListener("ended", dismiss);
   video.addEventListener("error", dismiss);
   video.addEventListener("waiting", waitForPlayback);
   video.addEventListener("playing", () => {
+    if (!intro.open) return;
     window.clearTimeout(playbackTimeout);
     intro.classList.add("has-video");
   });
@@ -248,16 +255,26 @@ function showSiteIntro() {
     video.pause();
     video.removeAttribute("src");
     video.load();
+    intro.classList.remove("has-video");
     try {
       sessionStorage.setItem(viewedKey, "1");
     } catch {
       // Closing the intro does not depend on storage.
     }
-    document.querySelector("#kandungan").focus({ preventScroll: true });
-  }, { once: true });
+    focusAfterClose?.focus({ preventScroll: true });
+  });
 
-  intro.showModal();
-  waitForPlayback();
-  video.muted = true;
-  video.src = videoSource;
+  if (replay) {
+    replay.addEventListener("click", () => openIntro(replay));
+    replay.hidden = false;
+  }
+
+  if ((location.hash && location.hash !== "#mula") ||
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  try {
+    if (sessionStorage.getItem(viewedKey)) return;
+  } catch {
+    // Embedded browsers can disable session storage.
+  }
+  openIntro(document.querySelector("#kandungan"));
 }
