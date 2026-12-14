@@ -194,6 +194,28 @@ for (const certificate of portfolio.certificates) {
 renderWorks();
 initializeSiteIntro();
 
+const roleCards = document.querySelectorAll(".role-card");
+if (roleCards.length && "IntersectionObserver" in window &&
+    !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+  const revealCards = new IntersectionObserver(entries => {
+    for (const { isIntersecting, target } of entries) {
+      if (!isIntersecting) continue;
+      target.classList.remove("is-awaiting-reveal");
+      revealCards.unobserve(target);
+    }
+  }, { threshold: .15 });
+
+  for (const card of roleCards) card.classList.add("is-awaiting-reveal");
+
+  const observeRoleCards = () => roleCards.forEach(card => revealCards.observe(card));
+  const intro = document.querySelector("#site-intro");
+  if (intro?.open) {
+    intro.addEventListener("close", observeRoleCards, { once: true });
+  } else {
+    observeRoleCards();
+  }
+}
+
 function initializeSiteIntro() {
   const intro = document.querySelector("#site-intro");
   if (!intro?.showModal) return;

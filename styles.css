@@ -337,6 +337,87 @@ section[id] { scroll-margin-top: 1.5rem; }
   clip-path: polygon(0 0, 100% 0, 100% 68%, 50% 100%, 0 68%);
 }
 
+.roles-section {
+  padding-block: clamp(3rem, 6vw, 4.5rem);
+  border-top: 1px solid #282c41;
+  background: radial-gradient(ellipse at 15% 0%, #20283e, transparent 58%), #11131e;
+}
+
+.role-cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(.85rem, 2.4vw, 1.5rem);
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.role-card {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  overflow: hidden;
+  border: 1px solid #3a435d;
+  border-radius: .75rem;
+  background: var(--panel);
+}
+
+.role-card-image {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  background: #0c0f19;
+}
+
+.role-card-image img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 15%;
+}
+
+.role-card-videography img { object-position: center 38%; }
+.role-card-editing img { object-position: center top; }
+
+.role-card-image::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, transparent 54%, #0c11266e);
+  pointer-events: none;
+}
+
+.role-card-copy {
+  padding: 1rem 1.1rem 1.2rem;
+  border-top: 2px solid #42627a;
+}
+
+.role-card-copy h3 {
+  font-size: clamp(1.05rem, 1.9vw, 1.3rem);
+  line-height: 1.25;
+}
+
+.role-card-copy p {
+  margin-top: .45rem;
+  color: var(--muted);
+  line-height: 1.55;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .role-card:not(.is-awaiting-reveal) {
+    transition: opacity .62s ease, transform .7s cubic-bezier(.22, .65, .28, 1);
+    transition-delay: var(--reveal-delay, 0s);
+  }
+
+  .role-card:nth-child(2) { --reveal-delay: .11s; }
+  .role-card:nth-child(3) { --reveal-delay: .22s; }
+
+  .role-card.is-awaiting-reveal {
+    opacity: 0;
+    transform: translateY(1.65rem);
+  }
+}
+
 .drama-section {
   padding-block: 3.9rem;
   border-top: 1px solid #282c41;
@@ -656,6 +737,8 @@ section[id] { scroll-margin-top: 1.5rem; }
 }
 
 @media (max-width: 760px) {
+  .header-layout { grid-template-columns: minmax(0, 1fr) auto; gap: 0 .65rem; padding-block: .45rem .16rem; }
+  .navigation { grid-area: 2 / 1 / auto / -1; flex-wrap: wrap; gap: 0 clamp(.6rem, 3.4vw, 1.35rem); }
   .wrap { width: min(100% - 2.25rem, 74rem); }
   .hero { grid-template-columns: 1fr; gap: 2rem; padding-block: 2.9rem 3.2rem; }
   .hero h1 { font-size: clamp(3.75rem, 12vw, 6.6rem); }
@@ -667,13 +750,11 @@ section[id] { scroll-margin-top: 1.5rem; }
 }
 
 @media (max-width: 610px) {
-  .drama-posters { grid-template-columns: minmax(0, 1fr); max-width: 27rem; }
+  .role-cards, .drama-posters { grid-template-columns: minmax(0, 1fr); max-width: 27rem; }
 }
 
 @media (max-width: 475px) {
   .wrap { width: calc(100% - 1.75rem); }
-  .header-layout { grid-template-columns: minmax(0, 1fr) auto; gap: 0 .65rem; padding-block: .45rem .16rem; }
-  .navigation { grid-area: 2 / 1 / auto / -1; flex-wrap: wrap; gap: 0 clamp(.6rem, 3.4vw, 1.35rem); }
   .brand img { width: 2.5rem; height: 2.5rem; }
   .hero h1 { font-size: clamp(3.35rem, 12vw, 5.25rem); }
   .role { font-size: .875rem; gap: .48rem; }
