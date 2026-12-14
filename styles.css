@@ -467,6 +467,11 @@ section[id] { scroll-margin-top: 1.5rem; }
   object-fit: contain;
 }
 
+.drama-poster-image-cover img {
+  object-fit: cover;
+  object-position: center 82%;
+}
+
 .drama-poster-title {
   display: block;
   padding: .82rem 1rem .96rem;
