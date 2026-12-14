@@ -12,6 +12,7 @@ const previewLimit = 6;
 
 let category = "all";
 let showAll = false;
+let revealObserver;
 
 const soundBars = [
   9, 15, 10, 24, 30, 18, 36, 46, 30, 54, 65, 42, 71, 84, 36, 58, 46, 30, 19, 30,
@@ -33,6 +34,7 @@ function createSoundPattern() {
 function createProjectCard(project) {
   const card = document.createElement("article");
   card.className = "project";
+  card.dataset.reveal = "stagger";
   card.dataset.category = project.category;
   card.dataset.project = project.key;
 
@@ -92,7 +94,16 @@ function renderWorks() {
 
   const displayAll = category !== "all" || showAll;
   const shown = displayAll ? matching : matching.slice(0, previewLimit);
-  projectList.replaceChildren(...shown.map(createProjectCard));
+  const cards = shown.map(createProjectCard);
+  for (const card of projectList.children) revealObserver?.unobserve(card);
+  projectList.replaceChildren(...cards);
+  if (revealObserver) {
+    for (const card of cards) {
+      card.classList.add("is-awaiting-reveal");
+      revealObserver.observe(card);
+    }
+  }
+
   projectCount.textContent = shown.length + (shown.length === 1 ? " project shown." : " projects shown.");
 
   const hasMore = category === "all" && matching.length > previewLimit;
@@ -165,6 +176,7 @@ document.querySelector("#hero-play").addEventListener("click", () => openProject
 const certList = document.querySelector("#certificates");
 for (const certificate of portfolio.certificates) {
   const item = document.createElement("li");
+  item.dataset.reveal = "stagger";
   const link = document.createElement("a");
   link.href = certificate.source;
   link.target = "_blank";
@@ -194,25 +206,42 @@ for (const certificate of portfolio.certificates) {
 renderWorks();
 initializeSiteIntro();
 
-const roleCards = document.querySelectorAll(".role-card");
-if (roleCards.length && "IntersectionObserver" in window &&
-    !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-  const revealCards = new IntersectionObserver(entries => {
+initializeScrollReveal();
+
+function initializeScrollReveal() {
+  if (!("IntersectionObserver" in window) ||
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+  function reveal(element) {
+    element.classList.remove("is-awaiting-reveal");
+    revealObserver.unobserve(element);
+  }
+
+  revealObserver = new IntersectionObserver(entries => {
     for (const { isIntersecting, target } of entries) {
-      if (!isIntersecting) continue;
-      target.classList.remove("is-awaiting-reveal");
-      revealCards.unobserve(target);
+      if (isIntersecting) reveal(target);
     }
   }, { threshold: .15 });
 
-  for (const card of roleCards) card.classList.add("is-awaiting-reveal");
+  const pending = "[data-reveal].is-awaiting-reveal";
+  for (const element of document.querySelectorAll("[data-reveal]")) {
+    element.classList.add("is-awaiting-reveal");
+  }
 
-  const observeRoleCards = () => roleCards.forEach(card => revealCards.observe(card));
+  document.addEventListener("focusin", event => {
+    const element = event.target.closest(pending);
+    if (element) reveal(element);
+  });
+
+  function observePendingElements() {
+    document.querySelectorAll(pending).forEach(element => revealObserver.observe(element));
+  }
+
   const intro = document.querySelector("#site-intro");
   if (intro?.open) {
-    intro.addEventListener("close", observeRoleCards, { once: true });
+    intro.addEventListener("close", observePendingElements, { once: true });
   } else {
-    observeRoleCards();
+    observePendingElements();
   }
 }
 

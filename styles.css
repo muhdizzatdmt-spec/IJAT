@@ -404,18 +404,20 @@ section[id] { scroll-margin-top: 1.5rem; }
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .role-card:not(.is-awaiting-reveal) {
+  [data-reveal]:not(.is-awaiting-reveal) {
     transition: opacity .62s ease, transform .7s cubic-bezier(.22, .65, .28, 1);
     transition-delay: var(--reveal-delay, 0s);
   }
 
-  .role-card:nth-child(2) { --reveal-delay: .11s; }
-  .role-card:nth-child(3) { --reveal-delay: .22s; }
+  [data-reveal="stagger"]:nth-child(3n + 2) { --reveal-delay: .11s; }
+  [data-reveal="stagger"]:nth-child(3n) { --reveal-delay: .22s; }
 
-  .role-card.is-awaiting-reveal {
+  [data-reveal].is-awaiting-reveal:not(:focus-within) {
     opacity: 0;
     transform: translateY(1.65rem);
   }
+
+  [data-reveal]:focus-within { transition: none; }
 }
 
 .drama-section {

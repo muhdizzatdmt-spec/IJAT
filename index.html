@@ -7,9 +7,9 @@
   <meta name="description" content="IJAT’s video editing and post-production portfolio, featuring drama, trailers, social media, voice-over, graphic design, and AI projects.">
   <title>IJAT | Video Editing Portfolio</title>
   <link rel="icon" type="image/png" href="assets/logo.png">
-  <link rel="stylesheet" href="styles.css?v=10">
+  <link rel="stylesheet" href="styles.css?v=11">
   <script src="works.js?v=2" defer></script>
-  <script src="portfolio.js?v=5" defer></script>
+  <script src="portfolio.js?v=6" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#kandungan">Skip to content</a>
@@ -33,7 +33,7 @@
 
   <main id="kandungan" tabindex="-1">
     <section class="hero wrap" aria-labelledby="nama">
-      <div class="hero-copy">
+      <div class="hero-copy" data-reveal>
         <div class="hero-portrait">
           <img src="assets/ijat-portrait.jpg" alt="Portrait of IJAT" width="1706" height="2560" decoding="async">
         </div>
@@ -47,7 +47,7 @@
         </div>
       </div>
 
-      <figure class="editor">
+      <figure class="editor" data-reveal="stagger">
         <div class="editor-bar">
           <span class="editor-signal" aria-hidden="true"></span>
           <span>Project preview</span>
@@ -75,11 +75,11 @@
 
     <section class="roles-section" id="what-i-do" aria-labelledby="what-i-do-title">
       <div class="wrap">
-        <div class="section-heading">
+        <div class="section-heading" data-reveal>
           <h2 id="what-i-do-title">What I Do<span>.</span></h2>
         </div>
         <ul class="role-cards" role="list">
-          <li class="role-card role-card-videography">
+          <li class="role-card role-card-videography" data-reveal="stagger">
             <div class="role-card-image">
               <img src="assets/event-videography.webp" alt="A video camera filming a speaker on stage" width="1200" height="1600" loading="lazy" decoding="async">
             </div>
@@ -88,7 +88,7 @@
               <p>I capture key moments and the atmosphere of live events.</p>
             </div>
           </li>
-          <li class="role-card">
+          <li class="role-card" data-reveal="stagger">
             <div class="role-card-image">
               <img src="assets/event-av-coordination.webp" alt="An AV control station beside an event stage" width="1200" height="1600" loading="lazy" decoding="async">
             </div>
@@ -97,7 +97,7 @@
               <p>I organize events and manage on-site sound and visuals.</p>
             </div>
           </li>
-          <li class="role-card role-card-editing">
+          <li class="role-card role-card-editing" data-reveal="stagger">
             <div class="role-card-image">
               <img src="assets/drama-trailer-editing.webp" alt="An editing timeline for Dendam Seorang Mentua" width="1200" height="1600" loading="lazy" decoding="async">
             </div>
@@ -112,11 +112,11 @@
 
     <section class="drama-section" id="drama-credits" aria-labelledby="drama-credits-title">
       <div class="wrap">
-        <div class="section-heading">
+        <div class="section-heading" data-reveal>
           <h2 id="drama-credits-title">Drama Credits<span>.</span></h2>
         </div>
         <ul class="drama-posters" role="list">
-          <li>
+          <li data-reveal="stagger">
             <a class="drama-poster" href="assets/tertulis-kita-sampai-syurga-poster.jpg" target="_blank" rel="noopener noreferrer" aria-label="Open full poster for Tertulis Kita Sampai Syurga (new tab)">
               <span class="drama-poster-image">
                 <img src="assets/tertulis-kita-sampai-syurga-poster.jpg" alt="" width="495" height="619" loading="lazy" decoding="async">
@@ -124,7 +124,7 @@
               <span class="drama-poster-title">Tertulis Kita Sampai Syurga</span>
             </a>
           </li>
-          <li>
+          <li data-reveal="stagger">
             <a class="drama-poster" href="assets/dendam-seorang-mentua-poster.jpg" target="_blank" rel="noopener noreferrer" aria-label="Open full poster for Dendam Seorang Mentua (new tab)">
               <span class="drama-poster-image">
                 <img src="assets/dendam-seorang-mentua-poster.jpg" alt="" width="1440" height="1801" loading="lazy" decoding="async">
@@ -132,7 +132,7 @@
               <span class="drama-poster-title">Dendam Seorang Mentua</span>
             </a>
           </li>
-          <li>
+          <li data-reveal="stagger">
             <a class="drama-poster" href="assets/madu-atau-racun-poster.jpg" target="_blank" rel="noopener noreferrer" aria-label="Open full poster for Madu Atau Racun (new tab)">
               <span class="drama-poster-image">
                 <img src="assets/madu-atau-racun-poster.jpg" alt="" width="1440" height="2133" loading="lazy" decoding="async">
@@ -146,10 +146,10 @@
 
     <section class="work-section" id="karya" aria-labelledby="tajuk-karya">
       <div class="wrap">
-        <div class="section-heading">
+        <div class="section-heading" data-reveal>
           <h2 id="tajuk-karya">Selected Work<span>.</span></h2>
         </div>
-        <div class="filters" role="group" aria-label="Filter projects by type">
+        <div class="filters" data-reveal role="group" aria-label="Filter projects by type">
           <button type="button" aria-pressed="true" data-filter="all">All</button>
           <button type="button" aria-pressed="false" data-filter="drama">Drama &amp; Trailers</button>
           <button type="button" aria-pressed="false" data-filter="social">Social Media</button>
@@ -159,7 +159,7 @@
         </div>
         <p class="sr-only" id="work-count" role="status"></p>
         <div class="projects" id="projects"></div>
-        <div class="more-works">
+        <div class="more-works" data-reveal>
           <button class="button button-secondary" type="button" id="more-works" aria-controls="projects" aria-expanded="false" hidden>View all projects</button>
         </div>
       </div>
@@ -167,15 +167,15 @@
 
     <section class="profile-section wrap" id="pengalaman" aria-labelledby="tajuk-pengalaman">
       <div class="profile-intro">
-        <div class="section-heading">
+        <div class="section-heading" data-reveal>
           <h2 id="tajuk-pengalaman">Behind the Edit<span>.</span></h2>
         </div>
-        <p>I’m a video editor with a background in media technology.</p>
-        <div class="profile-fact">
+        <p data-reveal>I’m a video editor with a background in media technology.</p>
+        <div class="profile-fact" data-reveal>
           <h3>Education</h3>
           <p>Diploma in Media Technology<br><span>International College of Creative Art Technology</span></p>
         </div>
-        <div class="profile-fact">
+        <div class="profile-fact" data-reveal>
           <h3>Software</h3>
           <ul class="tools-list">
             <li>Adobe Premiere Pro</li>
@@ -189,17 +189,17 @@
         </div>
       </div>
       <ol class="experience" aria-label="Work experience">
-        <li>
+        <li data-reveal="stagger">
           <h3>Post-production Editor</h3>
           <p class="company">Metrowealth International Group</p>
           <p>I edit drama episodes, character trailers, and weekly promos. I refine pacing, sound, and transitions.</p>
         </li>
-        <li>
+        <li data-reveal="stagger">
           <h3>Multimedia Assistant</h3>
           <p class="company">Diverge Retail Sdn Bhd</p>
           <p>Produced and edited short videos, voice-over material, promos, and corporate event content.</p>
         </li>
-        <li>
+        <li data-reveal="stagger">
           <h3>Audio Engineering Intern</h3>
           <p class="company">Diverge Retail Sdn Bhd</p>
         </li>
@@ -208,7 +208,7 @@
 
     <section class="certificates-section" id="sijil" aria-labelledby="tajuk-sijil">
       <div class="wrap">
-        <div class="section-heading section-heading-row">
+        <div class="section-heading section-heading-row" data-reveal>
           <h2 id="tajuk-sijil">Certificates &amp; Training<span>.</span></h2>
           <a id="certificate-folder" class="text-link" href="https://drive.google.com/drive/folders/1I49hNfm0RIxDZlox48U5JGYoUItwoqlS?usp=sharing" target="_blank" rel="noopener noreferrer">Open certificate folder</a>
         </div>
@@ -217,8 +217,8 @@
     </section>
 
     <section class="contact-section wrap" id="hubungi" aria-labelledby="tajuk-hubungi">
-      <h2 id="tajuk-hubungi">Contact</h2>
-      <div class="contact-actions" role="group" aria-label="Contact options">
+      <h2 id="tajuk-hubungi" data-reveal>Contact</h2>
+      <div class="contact-actions" data-reveal role="group" aria-label="Contact options">
         <div class="contact-email">
           <a class="button button-primary" href="mailto:muhdizzat.dmt@gmail.com">muhdizzat.dmt@gmail.com</a>
           <a class="text-link" href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=muhdizzat.dmt%40gmail.com" target="_blank" rel="noopener noreferrer">Open in Gmail</a>
@@ -229,7 +229,7 @@
   </main>
 
   <footer class="site-footer">
-    <div class="wrap footer-layout">
+    <div class="wrap footer-layout" data-reveal>
       <span>IJAT</span>
       <a href="#mula">Back to top</a>
     </div>
