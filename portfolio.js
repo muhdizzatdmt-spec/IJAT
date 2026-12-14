@@ -205,7 +205,6 @@ for (const certificate of portfolio.certificates) {
 
 renderWorks();
 initializeSiteIntro();
-
 initializeScrollReveal();
 
 function initializeScrollReveal() {
@@ -229,6 +228,7 @@ function initializeScrollReveal() {
   }
 
   document.addEventListener("focusin", event => {
+    if (!event.target.matches(":focus-visible")) return;
     const element = event.target.closest(pending);
     if (element) reveal(element);
   });

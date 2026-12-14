@@ -412,12 +412,16 @@ section[id] { scroll-margin-top: 1.5rem; }
   [data-reveal="stagger"]:nth-child(3n + 2) { --reveal-delay: .11s; }
   [data-reveal="stagger"]:nth-child(3n) { --reveal-delay: .22s; }
 
-  [data-reveal].is-awaiting-reveal:not(:focus-within) {
+  [data-reveal].is-awaiting-reveal {
     opacity: 0;
     transform: translateY(1.65rem);
   }
 
-  [data-reveal]:focus-within { transition: none; }
+  [data-reveal]:has(:focus-visible) {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
 }
 
 .drama-section {
