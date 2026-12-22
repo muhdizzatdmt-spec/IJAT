@@ -433,3 +433,34 @@ function markActive() {
 markActive();
 window.addEventListener("scroll",markActive,{passive:true});
 window.addEventListener("resize",markActive);
+
+function initializeToolMotion() {
+  const section = document.querySelector("#tools");
+  const toggle = document.querySelector("#tools-motion");
+  if (!section || !toggle) return;
+
+  section.querySelectorAll(".tools-list").forEach((list, row) => {
+    const faces = list.querySelectorAll("li > span");
+    list.style.setProperty("--cycle", faces.length * 1.25 + "s");
+    faces.forEach((face, index) => {
+      // Two outward-facing sides keep the wordmarks legible through each turn.
+      const rotor = document.createElement("div");
+      rotor.className = "tool-rotor";
+      rotor.setAttribute("aria-hidden", "true");
+      rotor.style.setProperty("--delay", (.35 + index * 1.25 + row * .55) + "s");
+      face.replaceWith(rotor);
+      rotor.append(face, face.cloneNode(true));
+    });
+  });
+
+  function setMotion(enabled) {
+    section.classList.toggle("motion-on", enabled);
+    toggle.querySelector("span").textContent = enabled ? "Pause animation" : "Play animation";
+  }
+  toggle.addEventListener("click", () => setMotion(!section.classList.contains("motion-on")));
+  allowMotion.addEventListener("change", () => setMotion(allowMotion.matches));
+  setMotion(allowMotion.matches);
+  toggle.hidden = false;
+}
+
+initializeToolMotion();

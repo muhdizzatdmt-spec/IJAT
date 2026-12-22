@@ -7,9 +7,9 @@
   <meta name="description" content="IJAT’s video editing and post-production portfolio, featuring drama, trailers, social media, voice-over, graphic design, and AI projects.">
   <title>IJAT | Video Editing Portfolio</title>
   <link rel="icon" type="image/png" href="assets/logo.png">
-  <link rel="stylesheet" href="styles.css?v=14">
+  <link rel="stylesheet" href="styles.css?v=15">
   <script src="works.js?v=5" defer></script>
-  <script src="portfolio.js?v=8" defer></script>
+  <script src="portfolio.js?v=9" defer></script>
 </head>
 <body id="mula">
   <a class="skip-link" href="#kandungan">Skip to content</a>
@@ -158,8 +158,18 @@
     </section>
 
     <section class="wrap section tools-section" id="tools" aria-labelledby="tools-title">
-      <div class="section-heading" data-reveal><h2 id="tools-title">Software &amp; Tools<span>.</span></h2></div>
-      <ul class="tools-list" role="list" data-reveal>
+      <div class="section-heading" data-reveal>
+        <h2 id="tools-title">Software &amp; Tools<span>.</span></h2>
+        <button id="tools-motion" type="button" hidden>
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path class="motion-pause" d="M8 5v14M16 5v14" stroke-width="3"/>
+            <path class="motion-play" d="M6 4l13 8-13 8Z" fill="currentColor"/>
+          </svg>
+          <span>Pause animation</span>
+        </button>
+      </div>
+      <h3 class="eyebrow tool-group" id="production-tools" data-reveal>Editing &amp; Production</h3>
+      <ul class="tools-list" role="list" aria-labelledby="production-tools" data-reveal>
         <li><span aria-hidden="true" style="--fg:#ada8ff;--tile:#20195b">Pr</span>Premiere Pro</li>
         <li><span aria-hidden="true" style="--fg:#cfacff;--tile:#32195b">Ae</span>After Effects</li>
         <li><span aria-hidden="true" style="--fg:#62c0ff;--tile:#082d55">Ps</span>Photoshop</li>
@@ -167,6 +177,15 @@
         <li><span aria-hidden="true" style="--fg:#a49cff;--tile:#201855">Me</span>Media Encoder</li>
         <li><span aria-hidden="true" style="--fg:#d7a2ff;--tile:#392453">PT</span>Pro Tools</li>
         <li><span aria-hidden="true" style="--fg:#74eee3;--tile:#123f49">M</span>Autodesk Maya</li>
+      </ul>
+      <h3 class="eyebrow tool-group" id="ai-tools" data-reveal>AI Tools</h3>
+      <ul class="tools-list ai-tools" role="list" aria-labelledby="ai-tools" data-reveal>
+        <li><span style="--fg:#c2e9ef;--tile:#fff"><img src="assets/ai/chatgpt.png" width="180" height="180" alt="" loading="lazy"></span>ChatGPT</li>
+        <li><span style="--fg:#d1fe17;--tile:#d1fe17"><img src="assets/ai/higgsfield.png" width="180" height="180" alt="" loading="lazy"></span>Higgsfield</li>
+        <li><span style="--fg:#d97757;--tile:#faf6ee"><img src="assets/ai/claude-ai.png" width="192" height="192" alt="" loading="lazy" class="claude-mark"></span>Claude AI</li>
+        <li><span style="--fg:#c5b4ff;--tile:#fff"><img src="assets/ai/openart.png" width="192" height="192" alt="" loading="lazy"></span>OpenArt</li>
+        <li><span style="--fg:#9ad9ff;--tile:#fff"><img src="assets/ai/lumina.png" width="120" height="120" alt="" loading="lazy"></span>Lumina</li>
+        <li><span style="--fg:#64e6fb;--tile:#000"><img src="assets/ai/kling-ai.png" width="180" height="180" alt="" loading="lazy"></span>Kling AI</li>
       </ul>
     </section>
 
