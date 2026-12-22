@@ -8,7 +8,49 @@ const dialogTitle = document.querySelector("#project-title");
 const dialogCategory = document.querySelector("#project-category");
 const dialogDescription = document.querySelector("#project-description");
 const dialogSource = document.querySelector("#project-source");
+const dialogRole = document.querySelector("#project-role");
 const previewLimit = 6;
+const allowMotion = matchMedia("(prefers-reduced-motion: no-preference)");
+let stopPreview = () => {};
+
+function attachPreview(button, container, project) {
+  if (!project.clip) return;
+  let clip, pending;
+  function stop() {
+    clearTimeout(pending);
+    if (!clip) return;
+    clip.pause();
+    clip.remove();
+    clip = null;
+  }
+  function start() {
+    if (!allowMotion.matches || document.hidden || navigator.connection?.saveData) return;
+    stopPreview();
+    stopPreview = stop;
+    pending = setTimeout(() => {
+      if (!button.isConnected || workDialog.open) return;
+      const video = document.createElement("video");
+      clip = video;
+      video.className = "mini-preview";
+      video.setAttribute("aria-hidden", "true");
+      video.muted = true;
+      video.playsInline = true;
+      video.src = project.clip;
+      video.addEventListener("playing", () => video.classList.add("ready"), {once:true});
+      video.addEventListener("ended", stop, {once:true});
+      container.append(video);
+      video.play().catch(() => { if (clip === video) stop(); });
+    }, 230);
+  }
+  button.addEventListener("pointerenter", e => {
+    if (e.pointerType === "mouse" || e.pointerType === "pen") start();
+  });
+  button.addEventListener("focus", () => { if (button.matches(":focus-visible")) start(); });
+  button.addEventListener("pointerleave", stop);
+  button.addEventListener("blur", stop);
+}
+document.addEventListener("visibilitychange", () => { if (document.hidden) stopPreview(); });
+allowMotion.addEventListener("change", () => stopPreview());
 
 let category = "all";
 let showAll = false;
@@ -82,12 +124,14 @@ function createProjectCard(project) {
   title.textContent = project.title;
   info.append(type, title);
 
+  attachPreview(button, cover, project);
   button.append(cover, info);
   card.append(button);
   return card;
 }
 
 function renderWorks() {
+  stopPreview();
   const matching = category === "all"
     ? portfolio.works
     : portfolio.works.filter(work => work.category === category);
@@ -113,6 +157,8 @@ function renderWorks() {
 }
 
 function openProject(project) {
+  stopPreview();
+  dialogRole.textContent = "My role · " + project.role;
   dialogTitle.textContent = project.title;
   dialogCategory.textContent = project.type;
   dialogDescription.textContent = project.description;
@@ -164,14 +210,13 @@ workDialog.addEventListener("click", event => {
   if (event.target === workDialog) workDialog.close();
 });
 
-const logo = document.querySelector("#brand-logo");
-logo.src = portfolio.logo;
-logo.hidden = false;
 const featured = portfolio.works.find(project => project.key === portfolio.featured);
 const heroStill = document.querySelector("#hero-still");
 heroStill.src = featured.cover;
 heroStill.hidden = false;
-document.querySelector("#hero-play").addEventListener("click", () => openProject(featured));
+const featuredButton = document.querySelector("#hero-play");
+attachPreview(featuredButton, featuredButton, featured);
+featuredButton.addEventListener("click", () => openProject(featured));
 
 const certList = document.querySelector("#certificates");
 for (const certificate of portfolio.certificates) {
@@ -269,7 +314,8 @@ function initializeSiteIntro() {
     playbackTimeout = window.setTimeout(dismiss, 7000);
   }
 
-  function openIntro(focusTarget) {
+  function openIntro(focusTarget, start = 0) {
+    stopPreview();
     if (intro.open) return;
     focusAfterClose = focusTarget;
     video.muted = true;
@@ -277,6 +323,7 @@ function initializeSiteIntro() {
     intro.showModal();
     waitForPlayback();
     video.src = videoSource;
+    if (start > 0) video.currentTime = start;
   }
 
   intro.querySelector("#intro-skip").addEventListener("click", dismiss);
@@ -295,7 +342,7 @@ function initializeSiteIntro() {
   sound.addEventListener("click", () => {
     video.muted = !video.muted;
     if (!video.muted) {
-      video.currentTime = 0;
+      if (focusAfterClose !== scrub) video.currentTime = 0;
       waitForPlayback();
       video.play().catch(() => { video.muted = true; });
     }
@@ -320,6 +367,23 @@ function initializeSiteIntro() {
     replay.hidden = false;
   }
 
+  const scrub = document.querySelector("#scrub");
+  const tc = document.querySelector("#tc");
+  const timeline = scrub.parentElement;
+  const position = (event) => {
+    const rect = scrub.getBoundingClientRect();
+    return Math.max(0, Math.min(.96, (event.clientX - rect.left) / rect.width));
+  };
+  const setHead = fraction => {
+    timeline.style.setProperty("--pos", (fraction * 100) + "%");
+    tc.textContent = "00:0" + Math.floor(fraction * 4);
+  };
+  scrub.hidden = false;
+  scrub.addEventListener("pointermove", e => setHead(position(e)));
+  scrub.addEventListener("pointerleave", () => setHead(0));
+  scrub.addEventListener("click", e => openIntro(scrub, e.detail ? position(e) * 4 : 0));
+  intro.addEventListener("close", () => setHead(0));
+
   if ((location.hash && location.hash !== "#mula") ||
       window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   try {
@@ -329,3 +393,43 @@ function initializeSiteIntro() {
   }
   openIntro(document.querySelector("#kandungan"));
 }
+
+const nav = document.querySelector("#nav");
+const menu = document.querySelector(".menu");
+function showMenu(open) {
+  menu.setAttribute("aria-expanded", String(open));
+  nav.classList.toggle("open", open);
+}
+menu.addEventListener("click", () => {
+  const open = !nav.classList.contains("open");
+  showMenu(open);
+  if (open) nav.querySelector("a").focus({preventScroll:true});
+});
+document.addEventListener("click", e => {
+  if (!menu.contains(e.target)) showMenu(false);
+});
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape" && nav.classList.contains("open")) {
+    showMenu(false);
+    menu.focus();
+  }
+});
+document.addEventListener("focusin", e => {
+  if (!nav.contains(e.target) && !menu.contains(e.target)) showMenu(false);
+});
+const links = [...nav.querySelectorAll("a")];
+const sections = links.map(link => document.querySelector(link.hash));
+function markActive() {
+  const atEnd = Math.ceil(window.scrollY + innerHeight) >= document.documentElement.scrollHeight - 2;
+  let active = 0;
+  sections.forEach((section,i) => {
+    if (section.getBoundingClientRect().top <= 120 || atEnd) active = i;
+  });
+  if (!links[active].hasAttribute("aria-current")) {
+    nav.querySelector("[aria-current]")?.removeAttribute("aria-current");
+    links[active].setAttribute("aria-current", "location");
+  }
+}
+markActive();
+window.addEventListener("scroll",markActive,{passive:true});
+window.addEventListener("resize",markActive);
