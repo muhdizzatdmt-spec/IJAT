@@ -14,6 +14,17 @@ const portfolio = {
       "source": "https://drive.google.com/file/d/19qDQ7EjXk7JdbVmkh34OyGg-XnMN5VjN/view?usp=sharing"
     },
     {
+      "key": "sepatu-merah-stileto",
+      "title": "Sepatu Merah Stileto",
+      "category": "ai",
+      "type": "AI drama · Episode 7",
+      "description": "Episode 7 of the AI drama series Sepatu Merah Stileto.",
+      "media": "video",
+      "cover": "assets/sepatu-merah-stileto.jpg",
+      "driveId": "11JoVEnn5MJnFRfvh3LkMXhOY-9aW2_EA",
+      "source": "https://drive.google.com/file/d/11JoVEnn5MJnFRfvh3LkMXhOY-9aW2_EA/view?usp=sharing"
+    },
+    {
       "key": "dramaai",
       "title": "Panggilan Daripada Diri Sendiri",
       "category": "ai",
