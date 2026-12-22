@@ -20,7 +20,7 @@ const portfolio = {
       "type": "AI drama · Episode 7",
       "description": "Episode 7 of the AI drama series Sepatu Merah Stileto.",
       "media": "video",
-      "cover": "assets/sepatu-merah-stileto.jpg",
+      "cover": "assets/sepatu-merah-stileto-ep7.png",
       "driveId": "11JoVEnn5MJnFRfvh3LkMXhOY-9aW2_EA",
       "source": "https://drive.google.com/file/d/11JoVEnn5MJnFRfvh3LkMXhOY-9aW2_EA/view?usp=sharing"
     },
