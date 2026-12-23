@@ -69,10 +69,10 @@ const portfolio = {
     },
     {
       "key": "opening",
-      "title": "LOTD YouTube Intro",
+      "title": "LODT YouTube Intro",
       "category": "ai",
       "type": "AI video intro",
-      "description": "A title sequence for LOTD on YouTube.",
+      "description": "A title sequence for LODT on YouTube.",
       "media": "video",
       "cover": "assets/previews/opening.jpg",
       "driveId": "1lHGUd-JOiFJV2EpqVJ3Se2lzRwwQYZtN",
