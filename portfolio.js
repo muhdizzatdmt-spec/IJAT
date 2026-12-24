@@ -251,6 +251,93 @@ for (const certificate of portfolio.certificates) {
 renderWorks();
 initializeSiteIntro();
 initializeScrollReveal();
+initializeShowreel();
+
+function initializeShowreel() {
+  const reel = document.querySelector("#showreel");
+  if (!reel) return;
+  const preview = reel.querySelector("#reel-loop");
+  const motion = reel.querySelector("#reel-motion");
+  const watch = reel.querySelector(".reel-watch");
+  const dialog = document.querySelector("#reel-dialog");
+  const player = dialog.querySelector("#reel-player");
+  const error = dialog.querySelector(".reel-error");
+  const autoPreview = () => allowMotion.matches && !navigator.connection?.saveData;
+  let enabled = autoPreview();
+  let visible = !("IntersectionObserver" in window);
+
+  function syncPreview() {
+    motion.hidden = !!preview.error;
+    const label = enabled ? "Pause preview" : "Play preview";
+    motion.title = label;
+    motion.setAttribute("aria-label", label);
+    motion.classList.toggle("paused", !enabled);
+    if (!enabled || !visible || document.hidden || document.querySelector("dialog[open]")) {
+      preview.pause();
+      return;
+    }
+    if (preview.error || !preview.paused) return;
+    if (!preview.hasAttribute("src")) preview.src = preview.dataset.src;
+    preview.muted = true;
+    preview.play().catch(e => {
+      if (e.name === "AbortError") return;
+      enabled = false;
+      syncPreview();
+    });
+  }
+
+  motion.addEventListener("click", () => {
+    enabled = !enabled;
+    syncPreview();
+  });
+  if (!visible) {
+    const observer = new IntersectionObserver(([entry]) => {
+      visible = entry.intersectionRatio >= .2;
+      syncPreview();
+    }, {threshold: .2});
+    observer.observe(reel);
+  }
+  const dialogs = new MutationObserver(syncPreview);
+  document.querySelectorAll("dialog").forEach(element => {
+    dialogs.observe(element, {attributes: true, attributeFilter: ["open"]});
+  });
+  document.addEventListener("visibilitychange", syncPreview);
+  allowMotion.addEventListener("change", () => {
+    enabled = autoPreview();
+    syncPreview();
+  });
+  syncPreview();
+
+  // Leave the original Drive link usable without JavaScript or native MP4 support.
+  if (!dialog.showModal || !player.canPlayType("video/mp4")) return;
+  dialog.querySelector("#reel-original").href = watch.href;
+  watch.setAttribute("aria-haspopup", "dialog");
+  watch.setAttribute("aria-controls", dialog.id);
+  watch.addEventListener("click", event => {
+    if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    stopPreview();
+    preview.pause();
+    error.hidden = true;
+    dialog.showModal();
+    player.src = player.dataset.src;
+    player.muted = false;
+    player.play().catch(e => {
+      if (e.name === "NotSupportedError" && dialog.open) error.hidden = false;
+    });
+  });
+  player.addEventListener("error", () => {
+    if (dialog.open) error.hidden = false;
+  });
+  dialog.addEventListener("click", event => {
+    if (event.target === dialog) dialog.close();
+  });
+  dialog.addEventListener("close", () => {
+    player.pause();
+    player.removeAttribute("src");
+    player.load();
+  });
+}
 
 function initializeScrollReveal() {
   if (!("IntersectionObserver" in window) ||
