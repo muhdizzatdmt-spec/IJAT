@@ -1,0 +1,161 @@
+(() => {
+  const base = new URL('.', document.currentScript.src);
+  const host = document.createElement('aside');
+  host.lang = 'ms';
+  host.setAttribute('aria-label', 'Pembantu portfolio IJAT');
+  document.body.append(host);
+  const root = host.attachShadow({mode:'open'});
+  root.innerHTML = `
+  <style>
+    :host{position:fixed;right:max(18px,env(safe-area-inset-right));bottom:max(18px,env(safe-area-inset-bottom));z-index:11;font:500 15px/1.45 "DM Sans",sans-serif;color:#f6fcff;--a:#64e6fb}
+    *{box-sizing:border-box}
+    [hidden]{display:none!important}
+    button,a,input{font:inherit;color:inherit;border:0;background:none;text-decoration:none;padding:0}
+    button,a{cursor:pointer}
+    :focus-visible{outline:2px solid var(--a);outline-offset:2px}
+    #toggle{display:grid;justify-items:center;position:relative;width:104px;border-radius:22px}
+    #figure{position:relative;width:100px;height:125px;filter:drop-shadow(0 5px 10px #0007);pointer-events:none}
+    video,img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+    #label{white-space:nowrap;display:flex;align-items:center;gap:6px;font-size:13px;font-weight:700;background:#0c1822;border:1px solid #64e6fb85;border-radius:30px;padding:7px 12px;box-shadow:0 4px 18px #0006}
+    #label:before{content:"";width:7px;height:7px;background:var(--a);border-radius:50%}
+    #toggle:hover #label{color:var(--a)}
+    #panel{width:min(355px,calc(100vw - 28px));max-height:calc(100dvh - 36px);overflow:auto;overscroll-behavior:contain;background:#10171f;border:1px solid #354754;box-shadow:0 12px 45px #0008;border-radius:22px;padding:16px}
+    .top{display:flex;align-items:center;gap:10px;background:radial-gradient(circle at 12% 60%,#214958,transparent 47%);margin:-16px -16px 14px;padding:10px 12px;border-bottom:1px solid #ffffff19}
+    .top #figure{width:76px;height:95px}
+    .top b{font-size:21px;letter-spacing:-.6px}
+    .top small{display:block;color:var(--a);font-size:12px}
+    #close{margin-left:auto;align-self:flex-start;font-size:24px;border-radius:50%;width:38px;height:38px}
+    #answer{margin:0 0 14px;overflow-wrap:anywhere;color:#e0ebf3}
+    #answer a{display:block;color:var(--a);margin-top:7px;font-weight:700}
+    .choices{display:grid;gap:6px}
+    .choices>*{display:flex;align-items:center;gap:12px;border:1px solid #ffffff16;background:#19232e;padding:11px 13px;border-radius:12px;text-align:left;font-size:14px}
+    .choices>*:after{content:"↗";margin-left:auto;color:var(--a)}
+    .choices button:after{content:"›"}
+    svg{width:18px;height:18px;stroke:var(--a);stroke-width:1.7;fill:none;stroke-linejoin:round;stroke-linecap:round}
+    .choices>*:hover,#close:hover{background:#243948;color:var(--a)}
+    form{display:flex;align-items:center;margin-top:12px;gap:6px;padding:5px 5px 5px 12px;border:1px solid #52616e;border-radius:14px}
+    input{min-width:0;flex:1;font-size:16px}
+    input::placeholder{color:#abbcca;font-size:14px}
+    form button{width:37px;height:37px;border-radius:10px;background:var(--a);color:#081118;font-size:21px}
+    @media(max-width:650px),(max-height:600px){:host{right:14px;bottom:max(12px,env(safe-area-inset-bottom))}#toggle{width:82px}#figure{width:74px;height:93px}#label{font-size:11px;padding:6px 7px;gap:4px}}
+  </style>
+  <button id="toggle" aria-expanded="false" aria-controls="panel"><span id="figure" aria-hidden="true"><img alt=""></span><span id="label">Tanya IJAT</span></button>
+  <div id="panel" role="region" aria-label="Tanya IJAT" hidden>
+    <div class="top"><div><b>Tanya IJAT</b><small>Pembantu portfolio</small></div><button id="close" aria-label="Tutup">×</button></div>
+    <div role="status" id="answer"></div>
+    <div class="choices">
+      <a href="#karya" data-action="thumb">Lihat portfolio</a>
+      <button id="cv">Semak resume</button>
+      <a href="#what-i-do" data-action="thumb">Servis saya</a>
+      <a id="wa" target="_blank" rel="noopener noreferrer" data-action="thumb">WhatsApp IJAT</a>
+    </div>
+    <form><input aria-label="Soalan tentang IJAT" placeholder="Tanya tentang IJAT…" maxlength="180" required autocomplete="off"><button aria-label="Hantar">↑</button></form>
+  </div>`;
+  const get = s => root.querySelector(s);
+  const paths = ['M3 5h18v14H3z M10 9l5 3-5 3z','M5 3h10l4 4v14H5z M14 3v5h5 M9 12h6 M9 16h5','M3 7h18v13H3z M8 7V4h8v3 M3 12h18 M12 11v3','M4 17a9 9 0 1 1 4 3l-5 1z M8 9h8 M8 13h5'];
+  root.querySelectorAll('.choices>*').forEach((el,i)=>el.insertAdjacentHTML('afterbegin','<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+paths[i]+'"/></svg>'));
+  const toggle=get('#toggle'),panel=get('#panel'),figure=get('#figure'),poster=get('img'),answer=get('#answer');
+  poster.src=new URL('mascot.webp',base);
+  get('#wa').href=document.querySelector('a[href*="wa.me/"]').href;
+  const resume=document.querySelector('.resume-link').href;
+  const motion=matchMedia('(prefers-reduced-motion: reduce)');
+  const clips=new Map();
+  let active, state='wave', timer;
+  function play(name) {
+    state=name;
+    if(document.hidden || document.querySelector('dialog[open]') || motion.matches || navigator.connection?.saveData){
+      active?.pause();
+      if(active) active.hidden=true;
+      poster.hidden=false;
+      active=null;
+      return;
+    }
+    if(!clips.has(name)){
+      const v=document.createElement('video');
+      v.muted=true; v.playsInline=true; v.hidden=true;
+      v.loop=name==='idle'||name==='think';
+      v.src=new URL(name+'-small.webm',base);
+      v.onended=()=>{if(active===v)play('idle')};
+      v.onplaying=()=>{
+        if(active!==v)return;
+        for(const other of clips.values())other.hidden=other!==v;
+        poster.hidden=true;
+      };
+      clips.set(name,v);figure.append(v);
+    }
+    const next=clips.get(name);
+    if(active===next && !next.paused)return;
+    active?.pause(); active=next; next.currentTime=0;
+    next.play().catch(()=>{
+      if(active!==next)return;
+      for(const v of clips.values())v.hidden=true;
+      poster.hidden=false;
+    });
+  }
+  function say(text,label,url){
+    answer.textContent=text;
+    if(!url)return;
+    const a=document.createElement('a');
+    a.href=url;a.textContent=label+' ↗';
+    if(url.startsWith('#'))a.dataset.action='thumb';
+    else {a.target='_blank';a.rel='noopener noreferrer'}
+    answer.append(a);
+  }
+  function close(name='idle',focus=true){
+    clearTimeout(timer);timer=null;
+    toggle.prepend(figure);panel.hidden=true;toggle.hidden=false;
+    toggle.setAttribute('aria-expanded','false');
+    if(focus)toggle.focus({preventScroll:true});
+    play(name);
+  }
+  toggle.onclick=()=>{
+    toggle.hidden=true;panel.hidden=false;get('.top').prepend(figure);
+    toggle.setAttribute('aria-expanded','true');
+    say('Hai! Nak tengok hasil kerja IJAT atau semak resume?');
+    panel.scrollTop=0; get('#close').focus({preventScroll:true});play('wave');
+  };
+  get('#close').onclick=()=>close();
+  get('#cv').onclick=()=>{
+    clearTimeout(timer);timer=null;play('resume');
+    say('IJAT menyunting episod drama dan trailer di Metrowealth International Group.','Muat turun resume (PDF)',resume);
+    panel.scrollTop=0;
+  };
+  root.addEventListener('click',e=>{
+    const link=e.target.closest('[data-action]');
+    if(link)close(link.dataset.action);
+  });
+  document.addEventListener('pointerdown',e=>{if(!panel.hidden&&!e.composedPath().includes(host))close('idle',false)});
+  root.addEventListener('keydown',e=>{if(e.key==='Escape'&&!panel.hidden)close()});
+  const replies=[
+    [/resume|résumé|\bcv\b/,'Resume IJAT merangkumi pengalaman kerja dan kemahiran produksi.','Muat turun resume (PDF)',resume],
+    [/contact|hubung|whatsapp|email|hire|tempah|harga|price|budget|bajet|quote/,'Bincangkan skop projek, tempoh video dan tarikh siap terus dengan IJAT.','Hubungi IJAT','#hubungi'],
+    [/tool|software|perisian|premiere|after effect|\bai\b/,'IJAT menggunakan Premiere Pro, After Effects dan alat AI dalam proses produksi.','Lihat perisian','#tools'],
+    [/drama|trailer|kredit/,'IJAT menyunting episod drama dan trailer mingguan.','Lihat kredit drama','#drama-credits'],
+    [/servis|service|event|acara|videogra/,'IJAT menawarkan videografi acara, koordinasi audiovisual serta suntingan drama dan trailer.','Lihat servis','#what-i-do'],
+    [/experience|pengalaman|belajar|pendidikan|diploma|kerja di/,'IJAT berlatar belakang teknologi media dan pernah bekerja dalam bidang multimedia serta kejuruteraan audio.','Lihat pengalaman','#pengalaman'],
+    [/portfolio|video|contoh|projek|project|work|karya/,'Lihat pilihan projek video IJAT dan tapis mengikut kategori.','Lihat portfolio','#karya'],
+    [/siapa|who|about|ijat|kenal/,'IJAT ialah penyunting video di Metrowealth International Group.','Kenali IJAT','#about']
+  ];
+  get('input').onfocus=()=>play('think');
+  get('input').onblur=()=>{if(state==='think'&&!timer)play('idle')};
+  get('form').onsubmit=e=>{
+    e.preventDefault();
+    const input=get('input'),q=input.value.trim().toLowerCase();
+    if(!q)return;
+    input.value='';input.blur();clearTimeout(timer);timer=null;
+    const match=replies.find(([pattern])=>pattern.test(q));
+    say('Mencari dalam portfolio…');play('think');panel.scrollTop=0;
+    timer=setTimeout(()=>{
+      timer=null;
+      if(match)say(...match.slice(1));
+      else say('Aku boleh bantu cari projek, servis, pengalaman atau resume. Untuk soalan lain, hubungi IJAT.','Hubungi IJAT','#hubungi');
+      play(match?.[3]===resume?'resume':match?'thumb':'idle');
+    },1100);
+  };
+  const sync=()=>play(state);
+  document.addEventListener('visibilitychange',sync);
+  motion.addEventListener('change',sync);
+  for(const dialog of document.querySelectorAll('dialog'))new MutationObserver(sync).observe(dialog,{attributes:true,attributeFilter:['open']});
+  sync();
+})();
+
