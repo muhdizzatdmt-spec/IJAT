@@ -15,6 +15,11 @@
     button,a{cursor:pointer}
     :focus-visible{outline:2px solid var(--a);outline-offset:2px}
     #toggle{display:grid;justify-items:center;position:relative;width:104px;border-radius:22px;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:grab}
+    :host{pointer-events:none}
+    #toggle,#panel{pointer-events:auto}
+    #toggle{transition:transform 220ms ease-out}
+    #toggle.compact{transform:scale(.68);transition-duration:150ms}
+    @media(prefers-reduced-motion:reduce){#toggle,#toggle.compact{transition:none}}
     #toggle:active{cursor:grabbing}
     #figure{position:relative;width:100px;height:125px;filter:drop-shadow(0 0 0.9px #fff) drop-shadow(0 0 1px #fff) drop-shadow(0 0 5px #ffffff75);pointer-events:none}
     video,img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
@@ -77,11 +82,24 @@
   function dock(save=false){
     if(drag)return;
     const {x,y,w,h}=bounds();
+    toggle.style.transformOrigin=left?'left center':'right center';
     Object.assign(host.style,{right:'auto',bottom:'auto',left:(x+(left?0:w))+'px',top:Math.round(y+h*heightRatio)+'px'});
     if(save)try{localStorage.setItem(positionKey,JSON.stringify({left,heightRatio}))}catch{}
   }
+  let scrollTimer;
+  function restoreSize(){
+    clearTimeout(scrollTimer);
+    toggle.classList.remove('compact');
+  }
+  window.addEventListener('scroll',()=>{
+    if(drag||!panel.hidden)return;
+    toggle.classList.add('compact');
+    clearTimeout(scrollTimer);
+    scrollTimer=setTimeout(restoreSize,450);
+  },{passive:true});
   toggle.addEventListener('pointerdown',e=>{
     if(!e.isPrimary||e.button!==0||drag)return;
+    restoreSize();
     suppressClick=false;
     const rect=host.getBoundingClientRect();
     drag={id:e.pointerId,x:e.clientX,y:e.clientY,l:rect.left,t:rect.top,moved:false};
@@ -111,6 +129,7 @@
   for(const event of ['pointerup','pointercancel','lostpointercapture'])toggle.addEventListener(event,finishDrag);
   toggle.addEventListener('keydown',e=>{
     if(drag||!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Home','End'].includes(e.key))return;
+    restoreSize();
     e.preventDefault();
     if(e.key==='ArrowLeft'||e.key==='ArrowRight')left=e.key==='ArrowLeft';
     else if(e.key==='Home'||e.key==='End')heightRatio=e.key==='Home'?0:1;
@@ -182,6 +201,7 @@
   }
   toggle.onclick=e=>{
     if(suppressClick&&e.detail){suppressClick=false;return}
+    restoreSize();
     toggle.hidden=true;panel.hidden=false;get('.top').prepend(figure);
     toggle.setAttribute('aria-expanded','true');
     say('Hi! Want to explore IJAT’s work or view his resume?');
