@@ -1,5 +1,6 @@
 (() => {
   const base = new URL('.', document.currentScript.src);
+  const endpoint = document.currentScript.dataset.endpoint;
   const host = document.createElement('aside');
   host.lang = 'ms';
   host.setAttribute('aria-label', 'Pembantu portfolio IJAT');
@@ -26,6 +27,7 @@
     .top small{display:block;color:var(--a);font-size:12px}
     #close{margin-left:auto;align-self:flex-start;font-size:24px;border-radius:50%;width:38px;height:38px}
     #answer{margin:0 0 14px;overflow-wrap:anywhere;color:#e0ebf3}
+    #notice{display:block;color:#b3c8d5;font-size:12px;margin-top:8px}
     #answer a{display:block;color:var(--a);margin-top:7px;font-weight:700}
     .choices{display:grid;gap:6px}
     .choices>*{display:flex;align-items:center;gap:12px;border:1px solid #ffffff16;background:#19232e;padding:11px 13px;border-radius:12px;text-align:left;font-size:14px}
@@ -49,7 +51,8 @@
       <a href="#what-i-do" data-action="thumb">Servis saya</a>
       <a id="wa" target="_blank" rel="noopener noreferrer" data-action="thumb">WhatsApp IJAT</a>
     </div>
-    <form><input aria-label="Soalan tentang IJAT" placeholder="Tanya tentang IJAT…" maxlength="180" required autocomplete="off"><button aria-label="Hantar">↑</button></form>
+    <form><input aria-label="Soalan tentang IJAT" aria-describedby="notice" placeholder="Tanya tentang IJAT…" maxlength="300" required autocomplete="off"><button aria-label="Hantar">↑</button></form>
+    <small id="notice"></small>
   </div>`;
   const get = s => root.querySelector(s);
   const paths = ['M3 5h18v14H3z M10 9l5 3-5 3z','M5 3h10l4 4v14H5z M14 3v5h5 M9 12h6 M9 16h5','M3 7h18v13H3z M8 7V4h8v3 M3 12h18 M12 11v3','M4 17a9 9 0 1 1 4 3l-5 1z M8 9h8 M8 13h5'];
@@ -60,7 +63,13 @@
   const resume=document.querySelector('.resume-link').href;
   const motion=matchMedia('(prefers-reduced-motion: reduce)');
   const clips=new Map();
-  let active, state='wave', timer;
+  let active, state='wave', pending;
+  get('#notice').textContent=endpoint?'Soalan diproses oleh Cloudflare Workers AI. Elakkan maklumat peribadi. Jawapan AI boleh tersilap.':'Jawapan ringkas daripada portfolio IJAT.';
+  function cancel(){
+    pending?.abort();
+    pending=null;
+    get('form button').disabled=false;
+  }
   function play(name) {
     state=name;
     if(document.hidden || document.querySelector('dialog[open]') || motion.matches || navigator.connection?.saveData){
@@ -102,7 +111,7 @@
     answer.append(a);
   }
   function close(name='idle',focus=true){
-    clearTimeout(timer);timer=null;
+    cancel();
     toggle.prepend(figure);panel.hidden=true;toggle.hidden=false;
     toggle.setAttribute('aria-expanded','false');
     if(focus)toggle.focus({preventScroll:true});
@@ -116,7 +125,7 @@
   };
   get('#close').onclick=()=>close();
   get('#cv').onclick=()=>{
-    clearTimeout(timer);timer=null;play('resume');
+    cancel();play('resume');
     say('IJAT menyunting episod drama dan trailer di Metrowealth International Group.','Muat turun resume (PDF)',resume);
     panel.scrollTop=0;
   };
@@ -137,20 +146,36 @@
     [/siapa|who|about|ijat|kenal/,'IJAT ialah penyunting video di Metrowealth International Group.','Kenali IJAT','#about']
   ];
   get('input').onfocus=()=>play('think');
-  get('input').onblur=()=>{if(state==='think'&&!timer)play('idle')};
-  get('form').onsubmit=e=>{
+  get('input').onblur=()=>{if(state==='think'&&!pending)play('idle')};
+  get('form').onsubmit=async e=>{
     e.preventDefault();
-    const input=get('input'),q=input.value.trim().toLowerCase();
-    if(!q)return;
-    input.value='';input.blur();clearTimeout(timer);timer=null;
-    const match=replies.find(([pattern])=>pattern.test(q));
+    const input=get('input'),q=input.value.trim();
+    if(!q||pending)return;
+    const task=pending=new AbortController();
+    input.value='';input.blur();get('form button').disabled=true;
+    const match=replies.find(([pattern])=>pattern.test(q.toLowerCase()));
     say('Mencari dalam portfolio…');play('think');panel.scrollTop=0;
-    timer=setTimeout(()=>{
-      timer=null;
-      if(match)say(...match.slice(1));
-      else say('Aku boleh bantu cari projek, servis, pengalaman atau resume. Untuk soalan lain, hubungi IJAT.','Hubungi IJAT','#hubungi');
-      play(match?.[3]===resume?'resume':match?'thumb':'idle');
-    },1100);
+    const timeout=setTimeout(()=>task.abort(),15000);
+    try {
+      if(!endpoint)throw Error();
+      const res=await fetch(endpoint,{method:'POST',credentials:'omit',referrerPolicy:'no-referrer',
+        headers:{'Content-Type':'application/json'},body:JSON.stringify({question:q}),signal:task.signal});
+      if(!res.ok)throw Error();
+      const {answer:text}=await res.json();
+      if(pending!==task)return;
+      if(typeof text!=='string'||!text.trim())throw Error();
+      say(text,match?.[2],match?.[3]);
+      play(match?.[3]===resume?'resume':'thumb');
+    } catch {
+      if(pending!==task)return;
+      const prefix=endpoint?'AI tak tersedia sekarang. ':'';
+      if(match)say(prefix+match[1],match[2],match[3]);
+      else say(prefix+'Aku boleh bantu cari projek, servis, pengalaman atau resume.','Hubungi IJAT','#hubungi');
+      play(match?.[3]===resume?'resume':'idle');
+    } finally {
+      clearTimeout(timeout);
+      if(pending===task)cancel();
+    }
   };
   const sync=()=>play(state);
   document.addEventListener('visibilitychange',sync);
