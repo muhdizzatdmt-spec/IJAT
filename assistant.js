@@ -15,7 +15,7 @@
     button,a{cursor:pointer}
     :focus-visible{outline:2px solid var(--a);outline-offset:2px}
     #toggle{display:grid;justify-items:center;position:relative;width:104px;border-radius:22px}
-    #figure{position:relative;width:100px;height:125px;filter:drop-shadow(0 5px 10px #0007);pointer-events:none}
+    #figure{position:relative;width:100px;height:125px;filter:drop-shadow(0 0 0.9px #fff) drop-shadow(0 0 1px #fff) drop-shadow(0 0 5px #ffffff75);pointer-events:none}
     video,img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
     #label{white-space:nowrap;display:flex;align-items:center;gap:6px;font-size:13px;font-weight:700;background:#0c1822;border:1px solid #64e6fb85;border-radius:30px;padding:7px 12px;box-shadow:0 4px 18px #0006}
     #label:before{content:"";width:7px;height:7px;background:var(--a);border-radius:50%}
