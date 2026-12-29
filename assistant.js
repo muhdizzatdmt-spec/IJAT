@@ -64,27 +64,19 @@
   const paths = ['M3 5h18v14H3z M10 9l5 3-5 3z','M5 3h10l4 4v14H5z M14 3v5h5 M9 12h6 M9 16h5','M3 7h18v13H3z M8 7V4h8v3 M3 12h18 M12 11v3','M4 17a9 9 0 1 1 4 3l-5 1z M8 9h8 M8 13h5'];
   root.querySelectorAll('.choices>*').forEach((el,i)=>el.insertAdjacentHTML('afterbegin','<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+paths[i]+'"/></svg>'));
   const toggle=get('#toggle'),panel=get('#panel'),figure=get('#figure'),poster=get('img'),answer=get('#answer');
-  const positionKey='ijat-assistant-position';
   const clamp=(v,hi)=>Math.min(Math.max(0,v),Math.max(0,hi));
   let left=false, heightRatio=1, drag=null, suppressClick=false;
-  try{
-    const saved=JSON.parse(localStorage.getItem(positionKey));
-    if(typeof saved?.left==='boolean' && Number.isFinite(saved.heightRatio)){
-      left=saved.left; heightRatio=clamp(saved.heightRatio,1);
-    }
-  }catch{}
   function bounds(){
     const compact=matchMedia('(max-width:650px),(max-height:600px)').matches;
     const x=compact?14:18,y=compact?12:18;
     return {x,y,w:Math.max(0,document.documentElement.clientWidth-host.offsetWidth-2*x),
       h:Math.max(0,innerHeight-host.offsetHeight-2*y)};
   }
-  function dock(save=false){
+  function dock(){
     if(drag)return;
     const {x,y,w,h}=bounds();
     toggle.style.transformOrigin=left?'left center':'right center';
     Object.assign(host.style,{right:'auto',bottom:'auto',left:(x+(left?0:w))+'px',top:Math.round(y+h*heightRatio)+'px'});
-    if(save)try{localStorage.setItem(positionKey,JSON.stringify({left,heightRatio}))}catch{}
   }
   let scrollTimer;
   function restoreSize(){
@@ -117,14 +109,14 @@
   function finishDrag(e){
     if(e.pointerId!==drag?.id)return;
     suppressClick=drag.moved;
-    const save=drag.moved&&e.type==='pointerup';
-    if(save){
+    const dropped=drag.moved&&e.type==='pointerup';
+    if(dropped){
       const {x,y,w,h}=bounds();
       left=host.offsetLeft-x<w/2;
       if(h)heightRatio=clamp((host.offsetTop-y)/h,1);
     }
     drag=null;
-    dock(save);
+    dock();
   }
   for(const event of ['pointerup','pointercancel','lostpointercapture'])toggle.addEventListener(event,finishDrag);
   toggle.addEventListener('keydown',e=>{
@@ -134,7 +126,7 @@
     if(e.key==='ArrowLeft'||e.key==='ArrowRight')left=e.key==='ArrowLeft';
     else if(e.key==='Home'||e.key==='End')heightRatio=e.key==='Home'?0:1;
     else heightRatio=clamp(heightRatio+(e.key==='ArrowUp'?-.1:.1),1);
-    dock(true);
+    dock();
   });
   new ResizeObserver(()=>dock()).observe(host);
   window.addEventListener('resize',()=>dock());
