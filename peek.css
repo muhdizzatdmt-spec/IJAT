@@ -6,6 +6,7 @@
   left:50%;
   top:0;
   font-size:clamp(58px,6vw,82px);
+  font-size:round(nearest,clamp(58px,6vw,82px),1px);
   width:1em;
   height:0;
   transform:translateX(-50%);
@@ -28,7 +29,9 @@
   height:1.3em;
   left:.32em;
   bottom:-.16em;
-  background-position:-1em 0;
+  background-image:url("turn.webp");
+  background-size:56em 1.328125em;
+  background-position:-24em 0;
   transform-origin:50% 90%;
   filter:drop-shadow(0 0 1px #fff9) drop-shadow(0 0 4px #90e7ff55);
 }
@@ -45,20 +48,40 @@
 }
 @media(prefers-reduced-motion:no-preference){
   .peek-head {
-    animation:peek-around 7s cubic-bezier(.42,0,.28,1) infinite,peek-face 7s steps(1,end) infinite;
+    animation:peek-around 7s cubic-bezier(.42,0,.28,1) infinite,peek-face 7s steps(24,end) infinite;
   }
   .reel:has(#reel-motion.paused) .peek-head,
   body:has(dialog[open]) .peek-head {animation-play-state:paused}
 }
+/* Frames 0–48 turn left to right. Frames 49–55 close the eyelids. */
 @keyframes peek-face {
-  0%,34%,72%,100%{background-position:-1em 0}
-  15%{background-position:0 0}
-  53%{background-position:-2em 0}
+  0% {background-position:-24em 0;}
+  3% {background-position:-24em 0;animation-timing-function:steps(1,end);}
+  3.25% {background-position:-49em 0;animation-timing-function:steps(6,end);}
+  4.25% {background-position:-55em 0;animation-timing-function:steps(1,end);}
+  4.65% {background-position:-55em 0;animation-timing-function:steps(6,end);}
+  6% {background-position:-49em 0;animation-timing-function:steps(1,end);}
+  6.25% {background-position:-24em 0;}
+  9% {background-position:-24em 0;}
+  21% {background-position:0em 0;}
+  28% {background-position:0em 0;}
+  40% {background-position:-24em 0;}
+  46% {background-position:-24em 0;}
+  59% {background-position:-48em 0;}
+  66% {background-position:-48em 0;}
+  78% {background-position:-24em 0;}
+  80% {background-position:-24em 0;animation-timing-function:steps(1,end);}
+  80.25% {background-position:-49em 0;animation-timing-function:steps(6,end);}
+  81.25% {background-position:-55em 0;animation-timing-function:steps(1,end);}
+  81.65% {background-position:-55em 0;animation-timing-function:steps(6,end);}
+  83% {background-position:-49em 0;animation-timing-function:steps(1,end);}
+  83.25% {background-position:-24em 0;}
+  100% {background-position:-24em 0;}
 }
 @keyframes peek-around {
   0%,9%,40%,46%,78%,84%,100%{transform:translateY(0)}
-  15%,34%,53%,72%{transform:translateY(.095em)}
-  21%,28%{transform:translate(-.07em,-.025em) rotate(-7deg)}
-  59%,66%{transform:translate(.07em,-.025em) rotate(7deg)}
+  15%,34%,53%,72%{transform:translateY(.045em)}
+  21%,28%{transform:translate(-.07em,-.025em) rotate(-5deg)}
+  59%,66%{transform:translate(.07em,-.025em) rotate(5deg)}
   90%,94%{transform:translateY(.38em)}
 }
