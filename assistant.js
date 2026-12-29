@@ -31,7 +31,10 @@
     .top #figure{width:76px;height:95px}
     .top b{font-size:21px;letter-spacing:-.6px}
     .top small{display:block;color:var(--a);font-size:12px}
-    #close{margin-left:auto;align-self:flex-start;font-size:24px;border-radius:50%;width:38px;height:38px}
+    .controls{display:flex;align-self:flex-start;margin-left:auto}
+    .controls button{display:grid;place-items:center;font-size:24px;border-radius:50%;width:40px;height:40px}
+    #sound[aria-pressed=true] .silent,#sound[aria-pressed=false] .waves{display:none}
+    #sound[aria-pressed=false] svg{stroke:#c6d1df}
     #answer{margin:0 0 14px;overflow-wrap:anywhere;color:#e0ebf3}
     #notice{display:block;color:#b3c8d5;font-size:12px;margin-top:8px}
     #answer a{display:block;color:var(--a);margin-top:7px;font-weight:700}
@@ -40,18 +43,40 @@
     .choices>*:after{content:"↗";margin-left:auto;color:var(--a)}
     .choices button:after{content:"›"}
     svg{width:18px;height:18px;stroke:var(--a);stroke-width:1.7;fill:none;stroke-linejoin:round;stroke-linecap:round}
-    .choices>*:hover,#close:hover{background:#243948;color:var(--a)}
+    .choices>*:hover,.controls button:hover{background:#243948;color:var(--a)}
+    #watch{background:var(--a);color:#07151d;font-weight:750;border-color:transparent}
+    #watch:hover{background:#a2f2ff}
+    #watch svg{stroke:currentColor}
+    #watch:after{content:none}
+    #watch time{margin-left:auto;font:600 12px/1.3 Consolas,monospace;letter-spacing:.04em}
     form{display:flex;align-items:center;margin-top:12px;gap:6px;padding:5px 5px 5px 12px;border:1px solid #52616e;border-radius:14px}
     input{min-width:0;flex:1;font-size:16px}
     input::placeholder{color:#abbcca;font-size:14px}
     form button{width:37px;height:37px;border-radius:10px;background:var(--a);color:#081118;font-size:21px}
     @media(max-width:650px),(max-height:600px){:host{right:14px;bottom:max(12px,env(safe-area-inset-bottom))}#toggle{width:82px}#figure{width:74px;height:93px}#label{font-size:11px;padding:6px 7px;gap:4px}}
+    @media(max-width:375px),(max-height:620px){.top{gap:5px;padding:6px 8px}.top #figure{width:54px;height:68px}.top b{font-size:18px}.top small{font-size:11px}}
   </style>
   <button id="toggle" aria-expanded="false" aria-controls="panel" title="Drag or use arrow keys to move. Click to chat."><span id="figure" aria-hidden="true"><img alt=""></span><span id="label">Ask IJAT</span></button>
   <div id="panel" role="region" aria-label="Ask IJAT" hidden>
-    <div class="top"><div><b>Ask IJAT</b><small>Portfolio assistant</small></div><button id="close" aria-label="Close">×</button></div>
+    <div class="top">
+      <div><b>Ask IJAT</b><small>Portfolio assistant</small></div>
+      <div class="controls">
+        <button id="sound" type="button" aria-label="Sound effects" aria-pressed="true" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M11 4 5.5 9H2v6h3.5L11 20Z"/>
+            <path class="waves" d="M15 8a6 6 0 0 1 0 8M18 5a10 10 0 0 1 0 14"/>
+            <path class="silent" d="M16 9l6 6m0-6-6 6"/>
+          </svg>
+        </button>
+        <button id="close" aria-label="Close">×</button>
+      </div>
+    </div>
     <div role="status" id="answer"></div>
     <div class="choices">
+      <button type="button" id="watch" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path fill="currentColor" d="m10 8 6 4-6 4Z"/></svg>
+        Watch Showreel <time datetime="PT1M" aria-hidden="true">01:00</time>
+      </button>
       <a href="#karya" data-action="thumb">View portfolio</a>
       <button id="cv">View resume</button>
       <a href="#what-i-do" data-action="thumb">My services</a>
@@ -61,9 +86,58 @@
     <small id="notice"></small>
   </div>`;
   const get = s => root.querySelector(s);
-  const paths = ['M3 5h18v14H3z M10 9l5 3-5 3z','M5 3h10l4 4v14H5z M14 3v5h5 M9 12h6 M9 16h5','M3 7h18v13H3z M8 7V4h8v3 M3 12h18 M12 11v3','M4 17a9 9 0 1 1 4 3l-5 1z M8 9h8 M8 13h5'];
-  root.querySelectorAll('.choices>*').forEach((el,i)=>el.insertAdjacentHTML('afterbegin','<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+paths[i]+'"/></svg>'));
+  const paths = ['M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z','M5 3h10l4 4v14H5z M14 3v5h5 M9 12h6 M9 16h5','M3 7h18v13H3z M8 7V4h8v3 M3 12h18 M12 11v3','M4 17a9 9 0 1 1 4 3l-5 1z M8 9h8 M8 13h5'];
+  root.querySelectorAll('.choices>:not(#watch)').forEach((el,i)=>el.insertAdjacentHTML('afterbegin','<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+paths[i]+'"/></svg>'));
   const toggle=get('#toggle'),panel=get('#panel'),figure=get('#figure'),poster=get('img'),answer=get('#answer');
+  const sound=get('#sound'), AudioEngine=window.AudioContext||window.webkitAudioContext;
+  const soundKey='ijat-assistant-sound';
+  let audio, output, soundOn=true;
+  try { soundOn=localStorage.getItem(soundKey)!=='off' } catch {}
+  function updateSoundButton(){
+    sound.hidden=!AudioEngine;
+    sound.setAttribute('aria-pressed',String(soundOn));
+    sound.title=soundOn?'Mute sound effects':'Enable sound effects';
+  }
+  function silence(){
+    output?.disconnect();
+    output=null;
+  }
+  // Only deliberate interactions get a cue. Animation loops and typing stay silent.
+  const cues={open:[440,659.25],tap:[523.25],send:[392],reply:[523.25,783.99]};
+  function cue(name){
+    if(!AudioEngine||!soundOn||document.hidden||document.querySelector('dialog[open]'))return;
+    try {
+      audio??=new AudioEngine();
+      if(audio.state!=='running')audio.resume().catch(()=>{});
+      silence();
+      output=audio.createGain();
+      output.gain.value=.038;
+      output.connect(audio.destination);
+      const start=audio.currentTime;
+      cues[name].forEach((frequency,index)=>{
+        const t=start+index*.068;
+        const tone=audio.createOscillator(), envelope=audio.createGain();
+        tone.frequency.value=frequency;
+        envelope.gain.setValueAtTime(0,t);
+        envelope.gain.linearRampToValueAtTime(1,t+.009);
+        envelope.gain.exponentialRampToValueAtTime(.001,t+.14);
+        tone.connect(envelope).connect(output);
+        tone.onended=()=>{tone.disconnect();envelope.disconnect()};
+        tone.start(t);
+        tone.stop(t+.145);
+      });
+    } catch {
+      // Audio restrictions should never block the assistant.
+      sound.hidden=true;
+    }
+  }
+  updateSoundButton();
+  sound.onclick=()=>{
+    soundOn=!soundOn;
+    updateSoundButton();
+    try { localStorage.setItem(soundKey,soundOn?'on':'off') } catch {}
+    if(soundOn)cue('tap');else silence();
+  };
   const clamp=(v,hi)=>Math.min(Math.max(0,v),Math.max(0,hi));
   let left=false, heightRatio=1, drag=null, suppressClick=false;
   function bounds(){
@@ -202,19 +276,31 @@
     restoreSize();
     toggle.hidden=true;panel.hidden=false;get('.top').prepend(figure);
     toggle.setAttribute('aria-expanded','true');
-    say('Hi! Want to explore IJAT’s work or view his resume?');
+    cue('open');
+    say('Hi! Watch IJAT’s one-minute showreel or ask about his work.');
     dock();
     panel.scrollTop=0; get('#close').focus({preventScroll:true});play('wave');
   };
   get('#close').onclick=()=>close();
+  const watch=get('#watch'), showreel=document.querySelector('#showreel .reel-watch');
+  if(showreel){
+    watch.hidden=false;
+    watch.setAttribute('aria-haspopup','dialog');
+    watch.onclick=()=>{
+      silence();
+      close();
+      // Reuse the homepage player in the same click so video with sound can start.
+      showreel.click();
+    };
+  }
   get('#cv').onclick=()=>{
-    cancel();play('resume');
+    cancel();cue('tap');play('resume');
     say('IJAT edits drama episodes and trailers at Metrowealth International Group.','Download resume (PDF)',resume);
     panel.scrollTop=0;
   };
   root.addEventListener('click',e=>{
     const link=e.target.closest('[data-action]');
-    if(link)close(link.dataset.action);
+    if(link){cue('tap');close(link.dataset.action)}
   });
   document.addEventListener('pointerdown',e=>{if(!panel.hidden&&!e.composedPath().includes(host))close('idle',false)});
   root.addEventListener('keydown',e=>{if(e.key==='Escape'&&!panel.hidden)close()});
@@ -234,10 +320,18 @@
     e.preventDefault();
     const input=get('input'),q=input.value.trim();
     if(!q||pending)return;
+    if(showreel && /^show[\s-]?reel[.!?]*$/i.test(q)){
+      input.value='';
+      say('Select Watch Showreel to play the full one-minute video with sound.');
+      watch.focus({preventScroll:true});
+      panel.scrollTop=0;
+      play('thumb');cue('reply');
+      return;
+    }
     const task=pending=new AbortController();
     input.value='';input.blur();get('form button').disabled=true;
     const match=replies.find(([pattern])=>pattern.test(q.toLowerCase()));
-    say('Searching the portfolio…');play('think');panel.scrollTop=0;
+    cue('send');say('Searching the portfolio…');play('think');panel.scrollTop=0;
     const timeout=setTimeout(()=>task.abort(),15000);
     try {
       if(!endpoint)throw Error();
@@ -248,6 +342,7 @@
       if(pending!==task)return;
       if(typeof text!=='string'||!text.trim())throw Error();
       say(text.replace(/\*{1,2}([^*\n]+)\*{1,2}/g, '$1'),match?.[2],match?.[3]);
+      cue('reply');
       play(match?.[3]===resume?'resume':'thumb');
     } catch {
       if(pending!==task)return;
@@ -260,7 +355,10 @@
       if(pending===task)cancel();
     }
   };
-  const sync=()=>play(state);
+  const sync=()=>{
+    if(document.hidden||document.querySelector('dialog[open]'))silence();
+    play(state);
+  };
   document.addEventListener('visibilitychange',sync);
   motion.addEventListener('change',sync);
   for(const dialog of document.querySelectorAll('dialog'))new MutationObserver(sync).observe(dialog,{attributes:true,attributeFilter:['open']});
