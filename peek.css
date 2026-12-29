@@ -1,0 +1,64 @@
+/* The three head poses sit above a separate pair of hands in peek.webp. */
+.peek {
+  position:absolute;
+  z-index:1;
+  pointer-events:none;
+  left:50%;
+  top:0;
+  font-size:clamp(58px,6vw,82px);
+  width:1em;
+  height:0;
+  transform:translateX(-50%);
+}
+.peek-window {
+  position:absolute;
+  bottom:0;
+  left:-.32em;
+  width:1.64em;
+  height:1.4em;
+  overflow:hidden;
+}
+.peek-head,.peek-hands {
+  position:absolute;
+  background:url("peek.webp") no-repeat;
+  background-size:3em 2em;
+}
+.peek-head {
+  width:1em;
+  height:1.3em;
+  left:.32em;
+  bottom:-.16em;
+  background-position:-1em 0;
+  transform-origin:50% 90%;
+  filter:drop-shadow(0 0 1px #fff9) drop-shadow(0 0 4px #90e7ff55);
+}
+.peek-hands {
+  width:1.1em;
+  height:.32em;
+  left:-.05em;
+  top:-.14em;
+  background-position:-.95em -1.59em;
+  filter:drop-shadow(0 2px 2px #050812aa);
+}
+@media(max-width:700px){
+  .hero-body{row-gap:80px}
+}
+@media(prefers-reduced-motion:no-preference){
+  .peek-head {
+    animation:peek-around 7s cubic-bezier(.42,0,.28,1) infinite,peek-face 7s steps(1,end) infinite;
+  }
+  .reel:has(#reel-motion.paused) .peek-head,
+  body:has(dialog[open]) .peek-head {animation-play-state:paused}
+}
+@keyframes peek-face {
+  0%,34%,72%,100%{background-position:-1em 0}
+  15%{background-position:0 0}
+  53%{background-position:-2em 0}
+}
+@keyframes peek-around {
+  0%,9%,40%,46%,78%,84%,100%{transform:translateY(0)}
+  15%,34%,53%,72%{transform:translateY(.095em)}
+  21%,28%{transform:translate(-.07em,-.025em) rotate(-7deg)}
+  59%,66%{transform:translate(.07em,-.025em) rotate(7deg)}
+  90%,94%{transform:translateY(.38em)}
+}
