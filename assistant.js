@@ -137,9 +137,9 @@
   root.addEventListener('keydown',e=>{if(e.key==='Escape'&&!panel.hidden)close()});
   const replies=[
     [/resume|résumé|\bcv\b/,'Resume IJAT merangkumi pengalaman kerja dan kemahiran produksi.','Muat turun resume (PDF)',resume],
-    [/contact|hubung|whatsapp|email|hire|tempah|harga|price|budget|bajet|quote/,'Bincangkan skop projek, tempoh video dan tarikh siap terus dengan IJAT.','Hubungi IJAT','#hubungi'],
+    [/contact|hubung|whatsapp|email|hire|tempah|harga|price|how much|charge|pricing|cost|fee|budget|bajet|quote/,'Bincangkan skop projek, tempoh video dan tarikh siap terus dengan IJAT.','Hubungi IJAT','#hubungi'],
     [/tool|software|perisian|premiere|after effect|\bai\b/,'IJAT menggunakan Premiere Pro, After Effects dan alat AI dalam proses produksi.','Lihat perisian','#tools'],
-    [/drama|trailer|kredit/,'IJAT menyunting episod drama dan trailer mingguan.','Lihat kredit drama','#drama-credits'],
+    [/drama|trailer|kredit|astro|iqiyi|tv3/,'IJAT menyunting episod drama dan trailer mingguan.','Lihat kredit drama','#drama-credits'],
     [/servis|service|event|acara|videogra/,'IJAT menawarkan videografi acara, koordinasi audiovisual serta suntingan drama dan trailer.','Lihat servis','#what-i-do'],
     [/experience|pengalaman|belajar|pendidikan|diploma|kerja di/,'IJAT berlatar belakang teknologi media dan pernah bekerja dalam bidang multimedia serta kejuruteraan audio.','Lihat pengalaman','#pengalaman'],
     [/portfolio|video|contoh|projek|project|work|karya/,'Lihat pilihan projek video IJAT dan tapis mengikut kategori.','Lihat portfolio','#karya'],
@@ -164,7 +164,7 @@
       const {answer:text}=await res.json();
       if(pending!==task)return;
       if(typeof text!=='string'||!text.trim())throw Error();
-      say(text,match?.[2],match?.[3]);
+      say(text.replace(/\*{1,2}([^*\n]+)\*{1,2}/g, '$1'),match?.[2],match?.[3]);
       play(match?.[3]===resume?'resume':'thumb');
     } catch {
       if(pending!==task)return;
