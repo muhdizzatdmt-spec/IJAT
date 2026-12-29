@@ -78,7 +78,7 @@
     toggle.style.transformOrigin=left?'left center':'right center';
     Object.assign(host.style,{right:'auto',bottom:'auto',left:(x+(left?0:w))+'px',top:Math.round(y+h*heightRatio)+'px'});
   }
-  let scrollTimer;
+  let scrollTimer,tapTimer;
   function restoreSize(){
     clearTimeout(scrollTimer);
     toggle.classList.remove('compact');
@@ -91,6 +91,7 @@
   },{passive:true});
   toggle.addEventListener('pointerdown',e=>{
     if(!e.isPrimary||e.button!==0||drag)return;
+    clearTimeout(tapTimer);
     restoreSize();
     suppressClick=false;
     const rect=host.getBoundingClientRect();
@@ -109,6 +110,10 @@
   function finishDrag(e){
     if(e.pointerId!==drag?.id)return;
     suppressClick=drag.moved;
+    // Some mobile browsers omit click on the first tap after a drag.
+    if(!drag.moved&&e.type==='pointerup'&&e.pointerType==='touch'){
+      tapTimer=setTimeout(()=>{if(panel.hidden&&!drag)toggle.click()},250);
+    }
     const dropped=drag.moved&&e.type==='pointerup';
     if(dropped){
       const {x,y,w,h}=bounds();
@@ -192,6 +197,7 @@
     play(name);
   }
   toggle.onclick=e=>{
+    clearTimeout(tapTimer);
     if(suppressClick&&e.detail){suppressClick=false;return}
     restoreSize();
     toggle.hidden=true;panel.hidden=false;get('.top').prepend(figure);
