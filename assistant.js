@@ -14,7 +14,8 @@
     button,a,input{font:inherit;color:inherit;border:0;background:none;text-decoration:none;padding:0}
     button,a{cursor:pointer}
     :focus-visible{outline:2px solid var(--a);outline-offset:2px}
-    #toggle{display:grid;justify-items:center;position:relative;width:104px;border-radius:22px}
+    #toggle{display:grid;justify-items:center;position:relative;width:104px;border-radius:22px;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:grab}
+    #toggle:active{cursor:grabbing}
     #figure{position:relative;width:100px;height:125px;filter:drop-shadow(0 0 0.9px #fff) drop-shadow(0 0 1px #fff) drop-shadow(0 0 5px #ffffff75);pointer-events:none}
     video,img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
     #label{white-space:nowrap;display:flex;align-items:center;gap:6px;font-size:13px;font-weight:700;background:#0c1822;border:1px solid #64e6fb85;border-radius:30px;padding:7px 12px;box-shadow:0 4px 18px #0006}
@@ -41,7 +42,7 @@
     form button{width:37px;height:37px;border-radius:10px;background:var(--a);color:#081118;font-size:21px}
     @media(max-width:650px),(max-height:600px){:host{right:14px;bottom:max(12px,env(safe-area-inset-bottom))}#toggle{width:82px}#figure{width:74px;height:93px}#label{font-size:11px;padding:6px 7px;gap:4px}}
   </style>
-  <button id="toggle" aria-expanded="false" aria-controls="panel"><span id="figure" aria-hidden="true"><img alt=""></span><span id="label">Ask IJAT</span></button>
+  <button id="toggle" aria-expanded="false" aria-controls="panel" title="Drag or use arrow keys to move. Click to chat."><span id="figure" aria-hidden="true"><img alt=""></span><span id="label">Ask IJAT</span></button>
   <div id="panel" role="region" aria-label="Ask IJAT" hidden>
     <div class="top"><div><b>Ask IJAT</b><small>Portfolio assistant</small></div><button id="close" aria-label="Close">×</button></div>
     <div role="status" id="answer"></div>
@@ -58,6 +59,67 @@
   const paths = ['M3 5h18v14H3z M10 9l5 3-5 3z','M5 3h10l4 4v14H5z M14 3v5h5 M9 12h6 M9 16h5','M3 7h18v13H3z M8 7V4h8v3 M3 12h18 M12 11v3','M4 17a9 9 0 1 1 4 3l-5 1z M8 9h8 M8 13h5'];
   root.querySelectorAll('.choices>*').forEach((el,i)=>el.insertAdjacentHTML('afterbegin','<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+paths[i]+'"/></svg>'));
   const toggle=get('#toggle'),panel=get('#panel'),figure=get('#figure'),poster=get('img'),answer=get('#answer');
+  const positionKey='ijat-assistant-position';
+  const clamp=(v,hi)=>Math.min(Math.max(0,v),Math.max(0,hi));
+  let left=false, heightRatio=1, drag=null, suppressClick=false;
+  try{
+    const saved=JSON.parse(localStorage.getItem(positionKey));
+    if(typeof saved?.left==='boolean' && Number.isFinite(saved.heightRatio)){
+      left=saved.left; heightRatio=clamp(saved.heightRatio,1);
+    }
+  }catch{}
+  function bounds(){
+    const compact=matchMedia('(max-width:650px),(max-height:600px)').matches;
+    const x=compact?14:18,y=compact?12:18;
+    return {x,y,w:Math.max(0,document.documentElement.clientWidth-host.offsetWidth-2*x),
+      h:Math.max(0,innerHeight-host.offsetHeight-2*y)};
+  }
+  function dock(save=false){
+    if(drag)return;
+    const {x,y,w,h}=bounds();
+    Object.assign(host.style,{right:'auto',bottom:'auto',left:(x+(left?0:w))+'px',top:Math.round(y+h*heightRatio)+'px'});
+    if(save)try{localStorage.setItem(positionKey,JSON.stringify({left,heightRatio}))}catch{}
+  }
+  toggle.addEventListener('pointerdown',e=>{
+    if(!e.isPrimary||e.button!==0||drag)return;
+    suppressClick=false;
+    const rect=host.getBoundingClientRect();
+    drag={id:e.pointerId,x:e.clientX,y:e.clientY,l:rect.left,t:rect.top,moved:false};
+    toggle.setPointerCapture(e.pointerId);
+  });
+  toggle.addEventListener('pointermove',e=>{
+    if(e.pointerId!==drag?.id)return;
+    const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
+    if(!drag.moved&&Math.hypot(dx,dy)<7)return;
+    drag.moved=true;
+    const {x,y,w,h}=bounds();
+    host.style.left=(x+clamp(drag.l+dx-x,w))+'px';
+    host.style.top=(y+clamp(drag.t+dy-y,h))+'px';
+  });
+  function finishDrag(e){
+    if(e.pointerId!==drag?.id)return;
+    suppressClick=drag.moved;
+    const save=drag.moved&&e.type==='pointerup';
+    if(save){
+      const {x,y,w,h}=bounds();
+      left=host.offsetLeft-x<w/2;
+      if(h)heightRatio=clamp((host.offsetTop-y)/h,1);
+    }
+    drag=null;
+    dock(save);
+  }
+  for(const event of ['pointerup','pointercancel','lostpointercapture'])toggle.addEventListener(event,finishDrag);
+  toggle.addEventListener('keydown',e=>{
+    if(drag||!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Home','End'].includes(e.key))return;
+    e.preventDefault();
+    if(e.key==='ArrowLeft'||e.key==='ArrowRight')left=e.key==='ArrowLeft';
+    else if(e.key==='Home'||e.key==='End')heightRatio=e.key==='Home'?0:1;
+    else heightRatio=clamp(heightRatio+(e.key==='ArrowUp'?-.1:.1),1);
+    dock(true);
+  });
+  new ResizeObserver(()=>dock()).observe(host);
+  window.addEventListener('resize',()=>dock());
+  dock();
   poster.src=new URL('mascot.webp',base);
   get('#wa').href=document.querySelector('a[href*="wa.me/"]').href;
   const resume=document.querySelector('.resume-link').href;
@@ -114,13 +176,16 @@
     cancel();
     toggle.prepend(figure);panel.hidden=true;toggle.hidden=false;
     toggle.setAttribute('aria-expanded','false');
+    dock();
     if(focus)toggle.focus({preventScroll:true});
     play(name);
   }
-  toggle.onclick=()=>{
+  toggle.onclick=e=>{
+    if(suppressClick&&e.detail){suppressClick=false;return}
     toggle.hidden=true;panel.hidden=false;get('.top').prepend(figure);
     toggle.setAttribute('aria-expanded','true');
     say('Hi! Want to explore IJAT’s work or view his resume?');
+    dock();
     panel.scrollTop=0; get('#close').focus({preventScroll:true});play('wave');
   };
   get('#close').onclick=()=>close();
