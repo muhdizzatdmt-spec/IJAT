@@ -107,24 +107,27 @@
   function cue(name){
     if(!AudioEngine||!soundOn||document.hidden||document.querySelector('dialog[open]'))return;
     try {
-      audio??=new AudioEngine();
+      if(!audio||audio.state==='closed')audio=new AudioEngine();
       if(audio.state!=='running')audio.resume().catch(()=>{});
       silence();
       output=audio.createGain();
-      output.gain.value=.038;
+      // A brief hold at the peak keeps the chime audible on small speakers.
+      output.gain.value=.12;
       output.connect(audio.destination);
-      const start=audio.currentTime;
+      const start=audio.currentTime+.025;
       cues[name].forEach((frequency,index)=>{
-        const t=start+index*.068;
+        const t=start+index*.11;
         const tone=audio.createOscillator(), envelope=audio.createGain();
         tone.frequency.value=frequency;
         envelope.gain.setValueAtTime(0,t);
-        envelope.gain.linearRampToValueAtTime(1,t+.009);
-        envelope.gain.exponentialRampToValueAtTime(.001,t+.14);
+        envelope.gain.linearRampToValueAtTime(1,t+.012);
+        envelope.gain.setValueAtTime(1,t+.035);
+        envelope.gain.exponentialRampToValueAtTime(.12,t+.14);
+        envelope.gain.exponentialRampToValueAtTime(.001,t+.245);
         tone.connect(envelope).connect(output);
         tone.onended=()=>{tone.disconnect();envelope.disconnect()};
         tone.start(t);
-        tone.stop(t+.145);
+        tone.stop(t+.25);
       });
     } catch {
       // Audio restrictions should never block the assistant.
@@ -136,7 +139,7 @@
     soundOn=!soundOn;
     updateSoundButton();
     try { localStorage.setItem(soundKey,soundOn?'on':'off') } catch {}
-    if(soundOn)cue('tap');else silence();
+    if(soundOn)cue('open');else silence();
   };
   const clamp=(v,hi)=>Math.min(Math.max(0,v),Math.max(0,hi));
   let left=false, heightRatio=1, drag=null, suppressClick=false;
@@ -349,6 +352,7 @@
       const prefix=endpoint?'AI is temporarily unavailable. ':'';
       if(match)say(prefix+match[1],match[2],match[3]);
       else say(prefix+'Aku boleh bantu cari projek, servis, pengalaman atau resume.','Contact IJAT','#hubungi');
+      cue('reply');
       play(match?.[3]===resume?'resume':'idle');
     } finally {
       clearTimeout(timeout);
