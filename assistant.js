@@ -2,8 +2,8 @@
   const base = new URL('.', document.currentScript.src);
   const endpoint = document.currentScript.dataset.endpoint;
   const host = document.createElement('aside');
-  host.lang = 'ms';
-  host.setAttribute('aria-label', 'Pembantu portfolio IJAT');
+  host.lang = 'en';
+  host.setAttribute('aria-label', 'IJAT portfolio assistant');
   document.body.append(host);
   const root = host.attachShadow({mode:'open'});
   root.innerHTML = `
@@ -41,17 +41,17 @@
     form button{width:37px;height:37px;border-radius:10px;background:var(--a);color:#081118;font-size:21px}
     @media(max-width:650px),(max-height:600px){:host{right:14px;bottom:max(12px,env(safe-area-inset-bottom))}#toggle{width:82px}#figure{width:74px;height:93px}#label{font-size:11px;padding:6px 7px;gap:4px}}
   </style>
-  <button id="toggle" aria-expanded="false" aria-controls="panel"><span id="figure" aria-hidden="true"><img alt=""></span><span id="label">Tanya IJAT</span></button>
-  <div id="panel" role="region" aria-label="Tanya IJAT" hidden>
-    <div class="top"><div><b>Tanya IJAT</b><small>Pembantu portfolio</small></div><button id="close" aria-label="Tutup">×</button></div>
+  <button id="toggle" aria-expanded="false" aria-controls="panel"><span id="figure" aria-hidden="true"><img alt=""></span><span id="label">Ask IJAT</span></button>
+  <div id="panel" role="region" aria-label="Ask IJAT" hidden>
+    <div class="top"><div><b>Ask IJAT</b><small>Portfolio assistant</small></div><button id="close" aria-label="Close">×</button></div>
     <div role="status" id="answer"></div>
     <div class="choices">
-      <a href="#karya" data-action="thumb">Lihat portfolio</a>
-      <button id="cv">Semak resume</button>
-      <a href="#what-i-do" data-action="thumb">Servis saya</a>
+      <a href="#karya" data-action="thumb">View portfolio</a>
+      <button id="cv">View resume</button>
+      <a href="#what-i-do" data-action="thumb">My services</a>
       <a id="wa" target="_blank" rel="noopener noreferrer" data-action="thumb">WhatsApp IJAT</a>
     </div>
-    <form><input aria-label="Soalan tentang IJAT" aria-describedby="notice" placeholder="Tanya tentang IJAT…" maxlength="300" required autocomplete="off"><button aria-label="Hantar">↑</button></form>
+    <form><input aria-label="Ask about IJAT in English or Malay" aria-describedby="notice" placeholder="Ask in English or Malay…" maxlength="300" required autocomplete="off"><button aria-label="Send">↑</button></form>
     <small id="notice"></small>
   </div>`;
   const get = s => root.querySelector(s);
@@ -64,7 +64,7 @@
   const motion=matchMedia('(prefers-reduced-motion: reduce)');
   const clips=new Map();
   let active, state='wave', pending;
-  get('#notice').textContent=endpoint?'Soalan diproses oleh Cloudflare Workers AI. Elakkan maklumat peribadi. Jawapan AI boleh tersilap.':'Jawapan ringkas daripada portfolio IJAT.';
+  get('#notice').textContent=endpoint?'Cloudflare Workers AI processes your questions. Avoid sharing personal details. AI can make mistakes.':'Quick answers from IJAT’s portfolio.';
   function cancel(){
     pending?.abort();
     pending=null;
@@ -120,13 +120,13 @@
   toggle.onclick=()=>{
     toggle.hidden=true;panel.hidden=false;get('.top').prepend(figure);
     toggle.setAttribute('aria-expanded','true');
-    say('Hai! Nak tengok hasil kerja IJAT atau semak resume?');
+    say('Hi! Want to explore IJAT’s work or view his resume?');
     panel.scrollTop=0; get('#close').focus({preventScroll:true});play('wave');
   };
   get('#close').onclick=()=>close();
   get('#cv').onclick=()=>{
     cancel();play('resume');
-    say('IJAT menyunting episod drama dan trailer di Metrowealth International Group.','Muat turun resume (PDF)',resume);
+    say('IJAT edits drama episodes and trailers at Metrowealth International Group.','Download resume (PDF)',resume);
     panel.scrollTop=0;
   };
   root.addEventListener('click',e=>{
@@ -136,14 +136,14 @@
   document.addEventListener('pointerdown',e=>{if(!panel.hidden&&!e.composedPath().includes(host))close('idle',false)});
   root.addEventListener('keydown',e=>{if(e.key==='Escape'&&!panel.hidden)close()});
   const replies=[
-    [/resume|résumé|\bcv\b/,'Resume IJAT merangkumi pengalaman kerja dan kemahiran produksi.','Muat turun resume (PDF)',resume],
-    [/contact|hubung|whatsapp|email|hire|tempah|harga|price|how much|charge|pricing|cost|fee|budget|bajet|quote/,'Bincangkan skop projek, tempoh video dan tarikh siap terus dengan IJAT.','Hubungi IJAT','#hubungi'],
-    [/tool|software|perisian|premiere|after effect|\bai\b/,'IJAT menggunakan Premiere Pro, After Effects dan alat AI dalam proses produksi.','Lihat perisian','#tools'],
-    [/drama|trailer|kredit|astro|iqiyi|tv3/,'IJAT menyunting episod drama dan trailer mingguan.','Lihat kredit drama','#drama-credits'],
-    [/servis|service|event|acara|videogra/,'IJAT menawarkan videografi acara, koordinasi audiovisual serta suntingan drama dan trailer.','Lihat servis','#what-i-do'],
-    [/experience|pengalaman|belajar|pendidikan|diploma|kerja di/,'IJAT berlatar belakang teknologi media dan pernah bekerja dalam bidang multimedia serta kejuruteraan audio.','Lihat pengalaman','#pengalaman'],
-    [/portfolio|video|contoh|projek|project|work|karya/,'Lihat pilihan projek video IJAT dan tapis mengikut kategori.','Lihat portfolio','#karya'],
-    [/siapa|who|about|ijat|kenal/,'IJAT ialah penyunting video di Metrowealth International Group.','Kenali IJAT','#about']
+    [/resume|résumé|\bcv\b/,'Resume IJAT merangkumi pengalaman kerja dan kemahiran produksi.','Download resume (PDF)',resume],
+    [/contact|hubung|whatsapp|email|hire|tempah|harga|price|how much|charge|pricing|cost|fee|budget|bajet|quote/,'Bincangkan skop projek, tempoh video dan tarikh siap terus dengan IJAT.','Contact IJAT','#hubungi'],
+    [/tool|software|perisian|premiere|after effect|\bai\b/,'IJAT menggunakan Premiere Pro, After Effects dan alat AI dalam proses produksi.','View tools','#tools'],
+    [/drama|trailer|kredit|astro|iqiyi|tv3/,'IJAT menyunting episod drama dan trailer mingguan.','View drama credits','#drama-credits'],
+    [/servis|service|event|acara|videogra/,'IJAT menawarkan videografi acara, koordinasi audiovisual serta suntingan drama dan trailer.','View services','#what-i-do'],
+    [/experience|pengalaman|belajar|pendidikan|diploma|kerja di/,'IJAT berlatar belakang teknologi media dan pernah bekerja dalam bidang multimedia serta kejuruteraan audio.','View experience','#pengalaman'],
+    [/portfolio|video|contoh|projek|project|work|karya/,'Lihat pilihan projek video IJAT dan tapis mengikut kategori.','View portfolio','#karya'],
+    [/siapa|who|about|ijat|kenal/,'IJAT ialah penyunting video di Metrowealth International Group.','About IJAT','#about']
   ];
   get('input').onfocus=()=>play('think');
   get('input').onblur=()=>{if(state==='think'&&!pending)play('idle')};
@@ -154,7 +154,7 @@
     const task=pending=new AbortController();
     input.value='';input.blur();get('form button').disabled=true;
     const match=replies.find(([pattern])=>pattern.test(q.toLowerCase()));
-    say('Mencari dalam portfolio…');play('think');panel.scrollTop=0;
+    say('Searching the portfolio…');play('think');panel.scrollTop=0;
     const timeout=setTimeout(()=>task.abort(),15000);
     try {
       if(!endpoint)throw Error();
@@ -168,9 +168,9 @@
       play(match?.[3]===resume?'resume':'thumb');
     } catch {
       if(pending!==task)return;
-      const prefix=endpoint?'AI tak tersedia sekarang. ':'';
+      const prefix=endpoint?'AI is temporarily unavailable. ':'';
       if(match)say(prefix+match[1],match[2],match[3]);
-      else say(prefix+'Aku boleh bantu cari projek, servis, pengalaman atau resume.','Hubungi IJAT','#hubungi');
+      else say(prefix+'Aku boleh bantu cari projek, servis, pengalaman atau resume.','Contact IJAT','#hubungi');
       play(match?.[3]===resume?'resume':'idle');
     } finally {
       clearTimeout(timeout);
