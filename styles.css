@@ -73,7 +73,7 @@ main:focus {outline:none}
 }
 .role {display:flex;align-items:center;gap:13px;font:700 clamp(.8rem,1.08vw,1rem)/1.4 var(--font);letter-spacing:.24em}
 .role::before {display:block;content:"";height:1em;width:1.38em;transform:skewX(-24deg);background:linear-gradient(90deg,#64e6fb50 22%,transparent 22% 39%,#64e6fba8 39% 61%,transparent 61% 78%,var(--accent) 78%)}
-h1 {font:800 min(11.55vw,10.25rem)/.9 var(--display-font);letter-spacing:-.035em;margin:.016em 0 .16em -.035em}
+h1 {font:800 min(9.25vw,8.25rem)/1.05 var(--display-font);margin:.016em 0 .16em -.035em}
 h1 span,h2 span {color:var(--accent)}
 .hero-intro {position:relative;max-width:25em;font-size:clamp(1.03rem,1.35vw,1.18rem);color:#c2cbd6;line-height:1.57;text-wrap:pretty}
 .hero-actions {display:flex;gap:14px;margin-top:clamp(1.6rem,2.6vw,2.3rem);flex-wrap:wrap}
@@ -457,7 +457,7 @@ body:has(#site-intro.is-landing[open]) #brand-logo {visibility:hidden}
   .hero-body {grid-template-columns:1fr;gap:2rem;padding-block:3rem 2rem}
   .hero-photo {width:min(80%,24rem);right:-6%}
   .role {font-size:.76rem}
-  h1 {font-size:min(28vw,10rem);margin-block:.06em .2em}
+  h1 {font-size:min(22vw,8.1rem);margin-block:.06em .2em}
   .hero-actions {margin-top:1.4rem}
   .hero-actions .button {padding-inline:1.15rem;min-height:47px}
   .hero-intro {max-width:26em;color:#d4dce6}
