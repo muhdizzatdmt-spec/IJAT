@@ -357,6 +357,18 @@
     e.preventDefault();
     const input=get('input'),q=input.value.trim();
     if(!q||pending)return;
+    // A question about the editor's name should introduce the person, not the bot.
+    const identity=q.match(/^(siapa(?:kah)?|who(?:\s+is|['’]s))\s+(?:izzat|ijat)[\s?!.]*$/i);
+    if(identity){
+      input.value='';
+      const bio=/^who/i.test(identity[1])
+        ? 'IZZAT is a video editor based in Malaysia. He edits drama episodes and weekly trailers at Metrowealth International Group.'
+        : 'IZZAT ialah penyunting video di Malaysia. Dia menyunting episod drama dan trailer mingguan di Metrowealth International Group.';
+      say(bio,'About IZZAT','#about');
+      panel.scrollTop=0;
+      play('thumb');cue('reply');
+      return;
+    }
     if(showreel && /^show[\s-]?reel[.!?]*$/i.test(q)){
       input.value='';
       say('Select Watch Showreel to play the full one-minute video with sound.');
