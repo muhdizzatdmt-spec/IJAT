@@ -371,7 +371,16 @@ function initializeScrollReveal() {
 
   const intro = document.querySelector("#site-intro");
   if (intro?.open) {
-    intro.addEventListener("close", observePendingElements, { once: true });
+    // Begin the existing slide-ins as the dark backdrop clears. Skip and
+    // playback failures still reveal the page through the close event.
+    function onUnveil(event) {
+      if (event.type !== "close" && (event.target !== intro || event.animationName !== "intro-unveil")) return;
+      intro.removeEventListener("animationstart", onUnveil);
+      intro.removeEventListener("close", onUnveil);
+      observePendingElements();
+    }
+    intro.addEventListener("animationstart", onUnveil);
+    intro.addEventListener("close", onUnveil);
   } else {
     observePendingElements();
   }
@@ -387,16 +396,59 @@ function initializeSiteIntro() {
 
   const replay = document.querySelector("#intro-replay");
   const sound = intro.querySelector("#intro-sound");
+  const mark = intro.querySelector(".intro-mark");
+  const brand = document.querySelector("#brand-logo");
   const viewedKey = "ijat-intro-viewed:" + videoSource;
   let playbackTimeout;
   let focusAfterClose;
+  let flightFrame;
+
+  function alignLogo() {
+    const stage = intro.getBoundingClientRect();
+    const target = brand.getBoundingClientRect();
+    // The original 1920 x 1080 composition centers an 860px square PNG.
+    // Match object-fit: contain, including the letterboxing on phones.
+    const size = 860 * Math.min(stage.width / 1920, stage.height / 1080);
+    if (!size || !target.width) return false;
+    mark.style.setProperty("--mark-size", size + "px");
+    mark.style.setProperty("--mark-x", target.left + target.width / 2 - stage.left - stage.width / 2 + "px");
+    mark.style.setProperty("--mark-y", target.top + target.height / 2 - stage.top - stage.height / 2 + "px");
+    mark.style.setProperty("--mark-scale", target.width / size);
+    return true;
+  }
+
+  // Use the final hold in the original clip, leaving its length and audio intact.
+  function followIntro() {
+    if (!intro.open || video.paused || !allowMotion.matches || !mark || !brand ||
+        intro.classList.contains("is-landing")) return;
+    const remaining = video.duration - video.currentTime;
+    if (!Number.isFinite(remaining) || remaining > 1.28) {
+      flightFrame = requestAnimationFrame(followIntro);
+      return;
+    }
+    if (remaining < .55 || !mark.naturalWidth || !alignLogo()) return;
+    intro.style.setProperty("--flight", remaining + "s");
+    intro.classList.add("is-landing");
+    // Muted autoplay can pause once the wipe fully clips the video, so the
+    // motion owns the exit. Keep a deadline even if animations are suppressed.
+    window.clearTimeout(playbackTimeout);
+    playbackTimeout = window.setTimeout(dismiss, remaining * 1000 + 150);
+  }
+
+  mark?.addEventListener("animationend", event => {
+    if (event.animationName === "intro-land") dismiss();
+  });
+
+  window.addEventListener("resize", () => {
+    if (intro.open && intro.classList.contains("is-landing")) alignLogo();
+  });
 
   function dismiss() {
     if (intro.open) intro.close();
   }
 
   function waitForPlayback() {
-    if (!intro.open) return;
+    if (!intro.open || intro.classList.contains("is-landing")) return;
     window.clearTimeout(playbackTimeout);
     playbackTimeout = window.setTimeout(dismiss, 7000);
   }
@@ -418,9 +470,11 @@ function initializeSiteIntro() {
   video.addEventListener("error", dismiss);
   video.addEventListener("waiting", waitForPlayback);
   video.addEventListener("playing", () => {
-    if (!intro.open) return;
+    if (!intro.open || intro.classList.contains("is-landing")) return;
     window.clearTimeout(playbackTimeout);
     intro.classList.add("has-video");
+    cancelAnimationFrame(flightFrame);
+    followIntro();
   });
   video.addEventListener("volumechange", () => {
     sound.textContent = video.muted ? "Play with sound" : "Mute";
@@ -429,6 +483,7 @@ function initializeSiteIntro() {
   sound.addEventListener("click", () => {
     video.muted = !video.muted;
     if (!video.muted) {
+      intro.classList.remove("is-landing");
       if (focusAfterClose !== scrub) video.currentTime = 0;
       waitForPlayback();
       video.play().catch(() => { video.muted = true; });
@@ -437,10 +492,11 @@ function initializeSiteIntro() {
 
   intro.addEventListener("close", () => {
     window.clearTimeout(playbackTimeout);
+    cancelAnimationFrame(flightFrame);
     video.pause();
     video.removeAttribute("src");
     video.load();
-    intro.classList.remove("has-video");
+    intro.classList.remove("has-video", "is-landing");
     try {
       sessionStorage.setItem(viewedKey, "1");
     } catch {
