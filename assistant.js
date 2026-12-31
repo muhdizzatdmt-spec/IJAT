@@ -55,6 +55,12 @@
     form button{width:37px;height:37px;border-radius:10px;background:var(--a);color:#081118;font-size:21px}
     @media(max-width:650px),(max-height:600px){:host{right:14px;bottom:max(12px,env(safe-area-inset-bottom))}#toggle{width:82px}#figure{width:74px;height:93px}#label{font-size:11px;padding:6px 7px;gap:4px}}
     @media(max-width:375px),(max-height:620px){.top{gap:5px;padding:6px 8px}.top #figure{width:54px;height:68px}.top b{font-size:18px}.top small{font-size:11px}}
+    :host(.in-nav) #toggle{display:flex;align-items:center;justify-content:center;gap:4px;width:auto;height:44px;padding:0 9px 0 3px;border:1px solid #64e6fb65;background:#0c1822;transform:none;touch-action:pan-y}
+    :host(.in-nav) #toggle #figure{width:34px;height:42px}
+    :host(.in-nav) #label{color:var(--a);font-size:12px;line-height:1.2;padding:0;background:none;box-shadow:none;border:0}
+    :host(.in-nav) #label:before{display:none}
+    :host(.stacked) #toggle{flex-direction:column;gap:0;width:48px;height:58px;border:0;padding:0;background:none;border-radius:10px}
+    :host(.stacked) #label{font-size:10.5px}
   </style>
   <button id="toggle" aria-expanded="false" aria-controls="panel" title="Drag or use arrow keys to move. Click to chat."><span id="figure" aria-hidden="true"><img alt=""></span><span id="label">Ask IJAT</span></button>
   <div id="panel" role="region" aria-label="Ask IJAT" hidden>
@@ -142,8 +148,31 @@
     if(soundOn)cue('open');else silence();
   };
   const clamp=(v,hi)=>Math.min(Math.max(0,v),Math.max(0,hi));
+  const phone=matchMedia('(max-width:700px), (max-width:1024px) and (max-height:525px)');
+  const header=document.querySelector('.header-layout');
+  const brand=header?.querySelector('.brand');
+  const homeLink=document.querySelector('.navigation a');
+  const resumeLink=document.querySelector('.resume-link');
+  const useHeader=()=>phone.matches&&panel.hidden&&!!brand;
   let left=false, heightRatio=1, drag=null, suppressClick=false;
   function bounds(){
+    // The sticky header has free space between the logo and resume on phones.
+    // Keep both the resting mascot and its drag range inside that space.
+    const inNav=useHeader();
+    host.classList.toggle('in-nav',inNav);
+    if(inNav){
+      const logo=brand.getBoundingClientRect();
+      // Wide landscape phones show the full navigation row.
+      const home=homeLink?.getBoundingClientRect();
+      const edge=home?.width&&home.top<logo.bottom?home.left:resumeLink.getBoundingClientRect().left;
+      const gap=edge-logo.right;
+      const stacked=gap<113;
+      host.classList.toggle('stacked',stacked);
+      const slack=Math.max(0,gap-host.offsetWidth);
+      const inset=stacked?slack/2:Math.min(16,slack/2);
+      return {x:logo.right+inset,y:logo.top+(logo.height-host.offsetHeight)/2,w:slack-2*inset,h:0};
+    }
+    host.classList.remove('stacked');
     const compact=matchMedia('(max-width:650px),(max-height:600px)').matches;
     const x=compact?14:18,y=compact?12:18;
     return {x,y,w:Math.max(0,document.documentElement.clientWidth-host.offsetWidth-2*x),
@@ -161,7 +190,7 @@
     toggle.classList.remove('compact');
   }
   window.addEventListener('scroll',()=>{
-    if(drag||!panel.hidden)return;
+    if(drag||!panel.hidden||useHeader())return;
     toggle.classList.add('compact');
     clearTimeout(scrollTimer);
     scrollTimer=setTimeout(restoreSize,450);
@@ -194,7 +223,7 @@
     const dropped=drag.moved&&e.type==='pointerup';
     if(dropped){
       const {x,y,w,h}=bounds();
-      left=host.offsetLeft-x<w/2;
+      if(w)left=host.offsetLeft-x<w/2;
       if(h)heightRatio=clamp((host.offsetTop-y)/h,1);
     }
     drag=null;
@@ -210,12 +239,17 @@
     else heightRatio=clamp(heightRatio+(e.key==='ArrowUp'?-.1:.1),1);
     dock();
   });
-  new ResizeObserver(()=>dock()).observe(host);
+  const observer=new ResizeObserver(()=>dock());
+  observer.observe(host);
+  // A video dialog can change the available header width without a window resize.
+  if(header)observer.observe(header);
+  observer.observe(resumeLink);
+  if(homeLink)observer.observe(homeLink);
   window.addEventListener('resize',()=>dock());
   dock();
   poster.src=new URL('mascot.webp',base);
   get('#wa').href=document.querySelector('a[href*="wa.me/"]').href;
-  const resume=document.querySelector('.resume-link').href;
+  const resume=resumeLink.href;
   const motion=matchMedia('(prefers-reduced-motion: reduce)');
   const clips=new Map();
   let active, state='wave', pending;
