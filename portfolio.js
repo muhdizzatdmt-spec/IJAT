@@ -219,6 +219,7 @@ attachPreview(featuredButton, featuredButton, featured);
 featuredButton.addEventListener("click", () => openProject(featured));
 
 const certList = document.querySelector("#certificates");
+const certArrow = document.querySelector("#certificate-folder .icon");
 for (const certificate of portfolio.certificates) {
   const item = document.createElement("li");
   item.dataset.reveal = "stagger";
@@ -227,10 +228,18 @@ for (const certificate of portfolio.certificates) {
   link.target = "_blank";
   link.rel = "noopener noreferrer";
 
-  const icon = document.createElement("span");
-  icon.className = "cert-icon";
-  icon.setAttribute("aria-hidden", "true");
+  const preview = document.createElement("span");
+  preview.className = "cert-preview";
+  const image = document.createElement("img");
+  image.alt = "";
+  image.loading = "lazy";
+  image.decoding = "async";
+  image.addEventListener("error", () => preview.remove());
+  image.src = certificate.preview;
+  preview.append(image);
+
   const label = document.createElement("span");
+  label.className = "cert-label";
   const title = document.createElement("span");
   title.className = "cert-title";
   title.textContent = certificate.title;
@@ -243,7 +252,8 @@ for (const certificate of portfolio.certificates) {
     label.append(detail);
   }
 
-  link.append(icon, label);
+  link.append(preview, label);
+  if (certArrow) link.append(certArrow.cloneNode(true));
   item.append(link);
   certList.append(item);
 }

@@ -193,31 +193,37 @@ const portfolio = {
   "certificates": [
     {
       "title": "Lifelong Professional Skills",
+      "preview": "assets/cert-ibm-skills.jpg",
       "detail": "IBM SkillsBuild · 2026",
       "source": "https://drive.google.com/file/d/19g8Ec1SY0xZxWowBlRgOp8unW_AFn6Ik/view?usp=drivesdk"
     },
     {
       "title": "Agentic AI for All",
+      "preview": "assets/cert-agentic-ai.jpg",
       "detail": "2026",
       "source": "https://drive.google.com/file/d/1A6EaSeaaFLkasorhAg284818FD15SZtX/view?usp=drivesdk"
     },
     {
       "title": "AI Safety",
+      "preview": "assets/cert-ai-safety.jpg",
       "detail": "2026",
       "source": "https://drive.google.com/file/d/1erS8AJX7f3NMQI2AsddEZ5pTNY7r5rp9/view?usp=drivesdk"
     },
     {
       "title": "AI Nation 2030",
+      "preview": "assets/cert-ai-nation.jpg",
       "detail": "2026",
       "source": "https://drive.google.com/file/d/1-hR0GaGy33UMatHFAVW_e9ceKglKuL0T/view?usp=drivesdk"
     },
     {
       "title": "Cloud untuk Rakyat",
+      "preview": "assets/cert-cloud.jpg",
       "detail": "2026",
       "source": "https://drive.google.com/file/d/1SgK-XD4WUKLZsDtxwAKCutD1mNyAipne/view?usp=drivesdk"
     },
     {
       "title": "ABCD Asean Forum",
+      "preview": "assets/cert-abcd-asean.jpg",
       "detail": "",
       "source": "https://drive.google.com/file/d/1h_NetpzcoURGqltLexNCpKIEiEpw57As/view?usp=drivesdk"
     }
